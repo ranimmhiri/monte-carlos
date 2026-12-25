@@ -5,6 +5,7 @@ import os
 import random
 import subprocess
 import sys
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import FrozenInstanceError
 from pathlib import Path
@@ -531,7 +532,7 @@ def test_opponent_hand_is_known_once_deck_is_empty(player: int) -> None:
     assert checked == 20 * 7  # la dernière donne : 6 coups, plus la position finale
 
 
-def test_sampling_is_uniform() -> None:
+def test_sampling_is_uniform_per_card() -> None:
     rng = random.Random(1)
     obs = ChkobbaState.new(rng).observation(0)
     counts: dict[Card, int] = {}
@@ -541,3 +542,17 @@ def test_sampling_is_uniform() -> None:
     expected = 3000 * 3 / 33  # 3 cartes tirées parmi les 33 jamais vues
     assert len(counts) == 33
     assert all(0.7 * expected < count < 1.3 * expected for count in counts.values())
+
+
+def test_sampling_is_uniform_per_combination() -> None:
+    """Détecte des cartes liées entre elles, invisibles en comptant carte par carte."""
+    rng = random.Random(1)
+    state = ChkobbaState.new(rng)
+    for _ in range(24):  # après 4 donnes : 3 cartes adverses et 6 dans le paquet
+        state.apply(rng.choice(state.legal_moves()))
+    obs = state.observation(0)
+    assert (obs.opponent_hand_size, obs.deck_size) == (3, 6)
+    counts = Counter(frozenset(determinize(obs, rng).hands[1]) for _ in range(8400))
+    expected = 8400 / 84  # 84 mains possibles : 3 cartes parmi 9
+    assert len(counts) == 84
+    assert all(0.5 * expected < count < 1.5 * expected for count in counts.values())

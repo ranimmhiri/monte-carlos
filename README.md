@@ -112,11 +112,12 @@ Trois principes guident le code :
 python -m pytest
 ```
 
-Les 75 tests vérifient notamment :
+Les 76 tests vérifient notamment :
 
 - chaque règle de capture et chaque point du score, égalités comprises ;
 - 2 000 manches aléatoires, avec et sans capture obligatoire : 36 coups chacune et 40 cartes uniques après chaque coup ;
 - l'absence de fuite : changer les cartes cachées ne change ni l'observation ni le tirage ;
+- l'équité du tirage, par carte et par combinaison de 3 cartes ;
 - la reproductibilité entre deux processus.
 
 ## Organisation du dépôt
