@@ -1,24 +1,43 @@
-# Chkobba et Monte Carlo
+<p align="center">
+  <img src="docs/images/banniere.svg" alt="Chkobba et Monte Carlo : jouer aux cartes sans voir celles de l'adversaire" width="100%">
+</p>
 
-Un agent qui joue à la **Chkobba**, le jeu de cartes tunisien, grâce à la recherche arborescente Monte Carlo (MCTS).
+<p align="center">
+  <a href="#état-davancement">Avancement</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#règles-retenues">Règles</a> ·
+  <a href="#les-agents">Agents</a> ·
+  <a href="#fonctionnement-du-moteur">Moteur</a> ·
+  <a href="#tests">Tests</a>
+</p>
 
-À la Chkobba, on ne voit ni la main de l'adversaire ni l'ordre du paquet. L'agent devra donc imaginer plusieurs distributions possibles et simuler la suite de la manche dans chacune d'elles. Le projet pose une question :
+Ce projet construit un agent qui joue à la **Chkobba**, le jeu de cartes tunisien, grâce à la recherche arborescente Monte Carlo (MCTS). Il pose une question :
 
 > **Combien coûte l'information cachée ?** Autrement dit, de combien un agent qui voit toutes les cartes joue-t-il mieux qu'un agent qui doit les deviner ?
 
 *Projet universitaire, décembre 2026.*
 
+## L'idée
+
+À la Chkobba, on ne voit ni la main de l'adversaire ni l'ordre du paquet. L'agent imagine donc plusieurs distributions possibles, simule la suite de la manche dans chacune, puis joue le coup qui ressort le plus.
+
+<p align="center">
+  <img src="docs/images/determinisation.svg" alt="L'agent voit sa main et la table, imagine plusieurs mains adverses, lance des simulations dans chaque monde, puis joue le coup le plus exploré" width="100%">
+</p>
+
+Le tirage des mondes possibles est déjà programmé et testé. Les simulations et la décision arriveront avec les étapes M5 et M6.
+
 ## État d'avancement
 
-Le moteur de jeu est terminé et testé. Les agents ne sont pas encore écrits : il n'est donc pas encore possible de jouer contre l'IA.
+Le moteur et les deux agents de référence sont terminés. Il n'est pas encore possible de jouer contre l'IA.
 
 | Étape | Contenu | État |
 |---|---|---|
-| M0 | Installation et tests | Terminé |
-| M1 | Cartes, donne et coups légaux | Terminé |
-| M2 | Manche complète et score | Terminé |
-| M3 | Information cachée | Terminé |
-| M4 | Agents aléatoire et glouton | À venir |
+| M0 | Installation et tests | ✅ Terminé |
+| M1 | Cartes, donne et coups légaux | ✅ Terminé |
+| M2 | Manche complète et score | ✅ Terminé |
+| M3 | Information cachée | ✅ Terminé |
+| M4 | Agents aléatoire et glouton | ✅ Terminé |
 | M5 | MCTS omniscient | À venir |
 | M6 | MCTS à information cachée (ISMCTS) | À venir |
 | M6b | Variante avec apprentissage par renforcement | À venir, si le temps le permet |
@@ -28,44 +47,22 @@ Le moteur de jeu est terminé et testé. Les agents ne sont pas encore écrits :
 
 ## Installation
 
-Il faut Python 3.11 ou plus récent. Depuis la racine du dépôt :
+Il faut Python 3.11 ou plus récent.
 
 ```bash
+git clone https://github.com/ranimmhiri/monte-carlos.git
+cd monte-carlos
 python -m venv .venv
 .venv\Scripts\activate            # Windows
 source .venv/bin/activate         # Linux et macOS
 pip install -r requirements.txt
 ```
 
-Le moteur n'utilise que la bibliothèque standard. Les dépendances servent aux tests (`pytest`), aux futures figures (`matplotlib`) et à la future application (`streamlit`).
-
-## Exemple
-
-Une manche entière, jouée au hasard :
-
-```python
-import random
-from game import ChkobbaState, determinize
-
-rng = random.Random(42)
-state = ChkobbaState.new(rng, first_player=0)
-
-# Ce que voit le joueur 0, puis une distribution possible des cartes cachées
-obs = state.observation(0)
-print("Main :", obs.hand)
-print("Cartes adverses :", obs.opponent_hand_size)
-print("Main adverse imaginée :", determinize(obs, rng).hands[1])
-
-while not state.is_terminal():
-    state.apply(rng.choice(state.legal_moves()))
-
-print("Points :", state.scores())
-print("Résultat du joueur 0 :", state.reward(0))  # 1 gagné, 0.5 nul, 0 perdu
-```
+Le moteur et les agents n'utilisent que la bibliothèque standard. Les dépendances servent aux tests (`pytest`), aux futures figures (`matplotlib`) et à la future application (`streamlit`).
 
 ## Règles retenues
 
-Le jeu compte 40 cartes. Les cartes de 1 à 7 gardent leur valeur ; la dame vaut 8, le valet 9 et le roi 10. Dans le code, les couleurs sont notées `D` (carreau), `C` (cœur), `P` (pique) et `T` (trèfle).
+Le jeu compte 40 cartes. Les cartes de 1 à 7 gardent leur valeur ; la dame vaut 8, le valet 9 et le roi 10.
 
 **Déroulement.** Chaque joueur reçoit 3 cartes et 4 sont posées sur la table. Quand les deux mains sont vides, on redistribue 3 cartes à chacun. Une manche dure 36 coups.
 
@@ -75,9 +72,13 @@ Le jeu compte 40 cartes. Les cartes de 1 à 7 gardent leur valeur ; la dame vaut
 2. Sinon, des cartes de la table ont pour somme la valeur jouée : on capture une de ces combinaisons.
 3. Sinon, on pose la carte sur la table.
 
-Par exemple, avec 2, 3, 5 et 7 sur la table, un roi (10) prend {3, 7} ou {2, 3, 5}, mais un 5 ne peut prendre que le 5.
+Ici, le roi a deux captures possibles. Un 5, lui, ne pourrait prendre que le 5.
 
-**Fin de manche.** Les cartes restantes vont au dernier joueur qui a capturé.
+<p align="center">
+  <img src="docs/images/captures.svg" alt="Table : 2, 3, 5 et 7. Le roi vaut 10 : il prend 3 et 7, ou bien 2, 3 et 5" width="85%">
+</p>
+
+**Fin de manche.** Les cartes restantes vont au dernier joueur qui a capturé, puis on compte les points :
 
 | Point | Condition |
 |---|---|
@@ -87,11 +88,40 @@ Par exemple, avec 2, 3, 5 et 7 sur la table, un roi (10) prend {3, 7} ou {2, 3, 
 | Bermila | Le plus de 7 ; en cas d'égalité, le plus de 6 |
 | Chkobba | Vider la table par une capture, sauf au dernier coup (1 point à chaque fois) |
 
-En cas d'égalité complète, personne ne marque le point. La capture est obligatoire par défaut ; `Rules(forced_capture=False)` permet aussi de poser une carte qui pourrait capturer.
+En cas d'égalité complète, personne ne marque le point.
+
+**Match.** On enchaîne les manches, en alternant le premier joueur, jusqu'à ce qu'un joueur ait au moins 11 points et soit en tête.
+
+La capture est obligatoire par défaut ; `Rules(forced_capture=False)` permet aussi de poser une carte qui pourrait capturer.
+
+## Les agents
+
+| Agent | Stratégie | État |
+|---|---|---|
+| `RandomAgent` | Joue un coup légal au hasard | ✅ |
+| `GreedyAgent` | Prend le meilleur gain immédiat : chkobba, puis haya, puis carreaux, puis nombre de cartes | ✅ |
+| `OmniscientMCTS` | Simule la suite en voyant toutes les cartes | À venir |
+| ISMCTS | Simule la suite en devinant les cartes cachées | À venir |
+
+Pour faire jouer 200 manches au glouton contre l'aléatoire :
+
+```python
+from agents import GreedyAgent, RandomAgent, play_round
+
+results = [
+    play_round(GreedyAgent(), RandomAgent(), seed, first_player=seed % 2).reward(0)
+    for seed in range(200)
+]
+print("Gagnées :", results.count(1.0))
+print("Nulles  :", results.count(0.5))
+print("Perdues :", results.count(0.0))
+```
+
+Résultat : **136 gagnées, 23 nulles, 41 perdues**. Les graines sont fixées, donc ce programme redonne toujours les mêmes nombres.
 
 ## Fonctionnement du moteur
 
-Tout le moteur tient dans [`game.py`](game.py).
+Les règles tiennent toutes dans [`game.py`](game.py).
 
 | Élément | Rôle |
 |---|---|
@@ -100,32 +130,39 @@ Tout le moteur tient dans [`game.py`](game.py).
 | `Obs` | Ce qu'un joueur sait, avec seulement le nombre de cartes cachées |
 | `determinize()` | Tire au hasard un état complet compatible avec une observation |
 
-Trois principes guident le code :
+Dans le code, les couleurs sont notées `D` (carreau), `C` (cœur), `P` (pique) et `T` (trèfle).
 
-- **Pas de triche possible par `determinize()`.** La fonction reçoit uniquement une observation, jamais l'état réel.
-- **Des parties reproductibles.** Le hasard vient toujours d'un générateur passé en argument. La même graine redonne la même manche, même dans un autre processus Python.
-- **Une seule source pour les règles.** Les agents, les expériences et l'application utiliseront tous `game.py`.
+Trois principes guident le projet :
+
+- **Pas de triche.** Les agents aléatoire et glouton, comme `determinize()`, reçoivent une observation, jamais l'état réel. Seul l'agent omniscient verra toutes les cartes, car c'est son rôle dans la comparaison.
+- **Des parties reproductibles.** La même graine redonne la même manche, même dans un autre processus Python.
+- **Une seule source pour les règles.** Les agents s'appuient sur `game.py`, comme le feront les expériences et l'application.
 
 ## Tests
 
 ```bash
-python -m pytest
+python -m pytest             # tests rapides
+python -m pytest -m slow     # force de jeu : le glouton bat l'aléatoire
 ```
 
-Les 76 tests vérifient notamment :
+Les 103 tests rapides vérifient notamment :
 
 - chaque règle de capture et chaque point du score, égalités comprises ;
 - 2 000 manches aléatoires, avec et sans capture obligatoire : 36 coups chacune et 40 cartes uniques après chaque coup ;
 - l'absence de fuite : changer les cartes cachées ne change ni l'observation ni le tirage ;
 - l'équité du tirage, par carte et par combinaison de 3 cartes ;
+- les priorités de l'agent glouton ;
 - la reproductibilité entre deux processus.
 
 ## Organisation du dépôt
 
 ```
-game.py              moteur : règles, état, score, information cachée
-tests/test_game.py   tests du moteur
-tests/test_smoke.py  vérification de l'installation
-pytest.ini           configuration des tests
-requirements.txt     dépendances
+game.py               règles, état, score, information cachée
+agents.py             agents, manches et matchs
+tests/test_game.py    tests du moteur
+tests/test_agents.py  tests des agents
+tests/test_smoke.py   vérification de l'installation
+docs/images/          illustrations de ce README
+pytest.ini            configuration des tests
+requirements.txt      dépendances
 ```
