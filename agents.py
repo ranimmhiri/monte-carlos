@@ -1,9 +1,10 @@
-"""Agents de référence, et fonctions qui les font jouer l'un contre l'autre."""
+"""Agents, et fonctions qui les font jouer l'un contre l'autre."""
 
 import random
 from abc import ABC, abstractmethod
 
 from game import Card, ChkobbaState, Move, Obs, Rules, match_winner
+from mcts import most_visited_move, search
 
 HAYA = Card(7, "D")
 
@@ -44,8 +45,39 @@ def greedy_key(obs: Obs, move: Move) -> tuple[bool, bool, int, int]:
     return chkobba, HAYA in won, sum(c.suit == "D" for c in won), len(won)
 
 
+class OmniscientMCTS:
+    """MCTS qui voit la main adverse et l'ordre du paquet : la référence sans carte cachée.
+
+    Ce n'est pas un `Agent`, car il reçoit l'état réel au lieu d'une observation.
+    """
+
+    def __init__(self, n_simulations: int = 1000, c: float = 1.41) -> None:
+        if n_simulations < 1:
+            raise ValueError("Il faut au moins une simulation")
+        self.n_simulations = n_simulations
+        self.c = c
+
+    def choose_from_state(
+        self, state: ChkobbaState, legal_moves: list[Move], rng: random.Random
+    ) -> Move:
+        if len(legal_moves) == 1:
+            return legal_moves[0]
+        return most_visited_move(search(state, self.n_simulations, self.c, rng), rng)
+
+
+Player = Agent | OmniscientMCTS
+
+
+def choose_move(agent: Player, state: ChkobbaState, rng: random.Random) -> Move:
+    """Demande son coup à `agent` : seul l'omniscient reçoit l'état, et c'est une copie."""
+    legal_moves = state.legal_moves()
+    if isinstance(agent, OmniscientMCTS):
+        return agent.choose_from_state(state.clone(), legal_moves, rng)
+    return agent.choose(state.observation(state.current_player), legal_moves, rng)
+
+
 def play_round(
-    agent0: Agent, agent1: Agent, seed: int | str, first_player: int, rules: Rules = Rules()
+    agent0: Player, agent1: Player, seed: int | str, first_player: int, rules: Rules = Rules()
 ) -> ChkobbaState:
     """Joue une manche et renvoie l'état final.
 
@@ -57,13 +89,12 @@ def play_round(
     state = ChkobbaState.new(random.Random(f"{seed}:deal"), first_player, rules)
     while not state.is_terminal():
         player = state.current_player
-        obs = state.observation(player)
-        state.apply(agents[player].choose(obs, state.legal_moves(), rngs[player]))
+        state.apply(choose_move(agents[player], state, rngs[player]))
     return state
 
 
 def play_match(
-    agent0: Agent, agent1: Agent, seed: int | str, rules: Rules = Rules()
+    agent0: Player, agent1: Player, seed: int | str, rules: Rules = Rules()
 ) -> tuple[int, int]:
     """Enchaîne les manches jusqu'à la victoire et renvoie les totaux.
 
