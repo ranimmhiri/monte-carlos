@@ -7,6 +7,7 @@
   <a href="#installation">Installation</a> ·
   <a href="#règles-retenues">Règles</a> ·
   <a href="#les-agents">Agents</a> ·
+  <a href="#la-recherche-mcts">MCTS</a> ·
   <a href="#fonctionnement-du-moteur">Moteur</a> ·
   <a href="#tests">Tests</a>
 </p>
@@ -25,11 +26,11 @@ Ce projet construit un agent qui joue à la **Chkobba**, le jeu de cartes tunisi
   <img src="docs/images/determinisation.svg" alt="L'agent voit sa main et la table, imagine plusieurs mains adverses, lance des simulations dans chaque monde, puis joue le coup le plus exploré" width="100%">
 </p>
 
-Le tirage des mondes possibles est déjà programmé et testé. Les simulations et la décision arriveront avec les étapes M5 et M6.
+Le tirage des mondes possibles et la recherche par simulations sont programmés et testés séparément. L'étape M6 les réunira.
 
 ## État d'avancement
 
-Le moteur et les deux agents de référence sont terminés. Il n'est pas encore possible de jouer contre l'IA.
+Le moteur, les deux agents de référence et le MCTS omniscient sont terminés. Il n'est pas encore possible de jouer contre l'IA.
 
 | Étape | Contenu | État |
 |---|---|---|
@@ -38,7 +39,7 @@ Le moteur et les deux agents de référence sont terminés. Il n'est pas encore 
 | M2 | Manche complète et score | ✅ Terminé |
 | M3 | Information cachée | ✅ Terminé |
 | M4 | Agents aléatoire et glouton | ✅ Terminé |
-| M5 | MCTS omniscient | À venir |
+| M5 | MCTS omniscient | ✅ Terminé |
 | M6 | MCTS à information cachée (ISMCTS) | À venir |
 | M6b | Variante avec apprentissage par renforcement | À venir, si le temps le permet |
 | M7 | Expériences et figures | À venir |
@@ -100,10 +101,17 @@ La capture est obligatoire par défaut ; `Rules(forced_capture=False)` permet au
 |---|---|---|
 | `RandomAgent` | Joue un coup légal au hasard | ✅ |
 | `GreedyAgent` | Prend le meilleur gain immédiat : chkobba, puis haya, puis carreaux, puis nombre de cartes | ✅ |
-| `OmniscientMCTS` | Simule la suite en voyant toutes les cartes | À venir |
-| ISMCTS | Simule la suite en devinant les cartes cachées | À venir |
+| `OmniscientMCTS` | Simule la suite en voyant toutes les cartes, ordre du paquet compris | ✅ |
+| `ISMCTSAgent` | Simule la suite en devinant les cartes cachées | À venir |
 
-Pour faire jouer 200 manches au glouton contre l'aléatoire :
+Premiers résultats, sur 200 manches en alternant le premier joueur :
+
+| Match | Gagnées | Nulles | Perdues |
+|---|---|---|---|
+| Glouton contre aléatoire | 136 | 23 | 41 |
+| MCTS omniscient (500 simulations par coup) contre glouton | 174 | 10 | 16 |
+
+Pour refaire le premier match :
 
 ```python
 from agents import GreedyAgent, RandomAgent, play_round
@@ -117,7 +125,22 @@ print("Nulles  :", results.count(0.5))
 print("Perdues :", results.count(0.0))
 ```
 
-Résultat : **136 gagnées, 23 nulles, 41 perdues**. Les graines sont fixées, donc ce programme redonne toujours les mêmes nombres.
+Les graines sont fixées, donc ce programme redonne toujours les mêmes nombres. Le second match est rejoué par `python -m pytest -m slow -s`, qui affiche son résultat.
+
+## La recherche MCTS
+
+Avant chaque coup, l'agent répète quatre étapes, programmées dans [`mcts.py`](mcts.py) :
+
+1. **Sélection.** Descendre dans l'arbre des coups déjà explorés, en suivant le plus prometteur.
+2. **Expansion.** Ajouter à l'arbre un coup encore jamais essayé.
+3. **Simulation.** Jouer au hasard jusqu'à la fin de la manche.
+4. **Rétropropagation.** Ajouter le résultat (1 gagné, 0,5 nul, 0 perdu) à chaque coup du chemin, du point de vue du joueur qui l'a joué.
+
+Il joue ensuite le coup le plus visité. La sélection suit la formule UCT, qui équilibre les coups qui réussissent et ceux qu'on a peu essayés :
+
+$$\frac{Q}{N} + c \sqrt{\frac{\ln N_{parent}}{N}}$$
+
+`Q` est la somme des résultats du coup, `N` son nombre de visites et `c` le poids de l'exploration (1,41 par défaut).
 
 ## Fonctionnement du moteur
 
@@ -134,7 +157,7 @@ Dans le code, les couleurs sont notées `D` (carreau), `C` (cœur), `P` (pique) 
 
 Trois principes guident le projet :
 
-- **Pas de triche.** Les agents aléatoire et glouton, comme `determinize()`, reçoivent une observation, jamais l'état réel. Seul l'agent omniscient verra toutes les cartes, car c'est son rôle dans la comparaison.
+- **Pas de triche.** Les agents aléatoire et glouton, comme `determinize()`, reçoivent une observation, jamais l'état réel. Seul l'agent omniscient voit toutes les cartes, car c'est son rôle dans la comparaison.
 - **Des parties reproductibles.** La même graine redonne la même manche, même dans un autre processus Python.
 - **Une seule source pour les règles.** Les agents s'appuient sur `game.py`, comme le feront les expériences et l'application.
 
@@ -142,25 +165,28 @@ Trois principes guident le projet :
 
 ```bash
 python -m pytest             # tests rapides
-python -m pytest -m slow     # force de jeu : le glouton bat l'aléatoire
+python -m pytest -m slow     # force de jeu : environ 1 min 30 sur 8 coeurs
 ```
 
-Les 103 tests rapides vérifient notamment :
+Les 116 tests rapides vérifient notamment :
 
 - chaque règle de capture et chaque point du score, égalités comprises ;
 - 2 000 manches aléatoires, avec et sans capture obligatoire : 36 coups chacune et 40 cartes uniques après chaque coup ;
 - l'absence de fuite : changer les cartes cachées ne change ni l'observation ni le tirage ;
 - l'équité du tirage, par carte et par combinaison de 3 cartes ;
 - les priorités de l'agent glouton ;
+- le MCTS face à une exploration complète : sur 16 fins de manche, il choisit toujours un coup optimal ;
 - la reproductibilité entre deux processus.
 
 ## Organisation du dépôt
 
 ```
 game.py               règles, état, score, information cachée
+mcts.py               recherche arborescente Monte Carlo (UCT)
 agents.py             agents, manches et matchs
 tests/test_game.py    tests du moteur
-tests/test_agents.py  tests des agents
+tests/test_agents.py  tests des agents de référence
+tests/test_mcts.py    tests du MCTS et de l'agent omniscient
 tests/test_smoke.py   vérification de l'installation
 docs/images/          illustrations de ce README
 pytest.ini            configuration des tests
