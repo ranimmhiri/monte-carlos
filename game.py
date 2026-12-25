@@ -58,6 +58,13 @@ def find_captures(card: Card, table: list[Card]) -> list[frozenset[Card]]:
     return [frozenset(cards) for cards in find_sums(table, card.rank)]
 
 
+def match_winner(totals: tuple[int, int], rules: Rules) -> int | None:
+    """Vainqueur du match, ou None s'il faut jouer une autre manche."""
+    if totals[0] == totals[1] or max(totals) < rules.target_score:
+        return None
+    return 0 if totals[0] > totals[1] else 1
+
+
 def bermila_key(pile: list[Card]) -> tuple[int, int]:
     """Nombre de 7, puis nombre de 6 : l'ordre des tuples départage les égalités."""
     return sum(c.rank == 7 for c in pile), sum(c.rank == 6 for c in pile)
@@ -78,6 +85,10 @@ class Obs:
     rules: Rules
     opponent_hand_size: int
     deck_size: int
+
+    def is_last_move(self) -> bool:
+        """Vrai au 36e coup, où vider la table n'est pas une chkobba."""
+        return self.deck_size == 0 and len(self.hand) + self.opponent_hand_size == 1
 
 
 @dataclass
