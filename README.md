@@ -8,6 +8,7 @@
   <a href="#règles-retenues">Règles</a> ·
   <a href="#les-agents">Agents</a> ·
   <a href="#la-recherche-mcts">MCTS</a> ·
+  <a href="#lapprentissage-par-renforcement">Apprentissage</a> ·
   <a href="#fonctionnement-du-moteur">Moteur</a> ·
   <a href="#tests">Tests</a>
 </p>
@@ -26,11 +27,11 @@ Ce projet construit un agent qui joue à la **Chkobba**, le jeu de cartes tunisi
   <img src="docs/images/determinisation.svg" alt="L'agent voit sa main et la table, imagine plusieurs mains adverses, lance des simulations dans chaque monde, puis joue le coup le plus exploré" width="100%">
 </p>
 
-Le tirage des mondes possibles et la recherche par simulations sont programmés et testés séparément. L'étape M6 les réunira.
+C'est ce que fait `ISMCTSAgent`. Par défaut, il répartit 1 000 simulations entre 10 mondes.
 
 ## État d'avancement
 
-Le moteur, les deux agents de référence et le MCTS omniscient sont terminés. Il n'est pas encore possible de jouer contre l'IA.
+Le moteur et tous les agents sont terminés. Les expériences qui répondront à la question du projet restent à faire, et il n'est pas encore possible de jouer contre l'IA.
 
 | Étape | Contenu | État |
 |---|---|---|
@@ -40,8 +41,8 @@ Le moteur, les deux agents de référence et le MCTS omniscient sont terminés. 
 | M3 | Information cachée | ✅ Terminé |
 | M4 | Agents aléatoire et glouton | ✅ Terminé |
 | M5 | MCTS omniscient | ✅ Terminé |
-| M6 | MCTS à information cachée (ISMCTS) | À venir |
-| M6b | Variante avec apprentissage par renforcement | À venir, si le temps le permet |
+| M6 | MCTS à information cachée (ISMCTS) | ✅ Terminé |
+| M6b | Variante avec apprentissage par renforcement | ✅ Terminé |
 | M7 | Expériences et figures | À venir |
 | M8 | Application Streamlit pour jouer contre l'IA | À venir |
 | M9 | Rapport et soutenance | À venir |
@@ -97,19 +98,24 @@ La capture est obligatoire par défaut ; `Rules(forced_capture=False)` permet au
 
 ## Les agents
 
-| Agent | Stratégie | État |
+| Agent | Stratégie | Voit les cartes cachées |
 |---|---|---|
-| `RandomAgent` | Joue un coup légal au hasard | ✅ |
-| `GreedyAgent` | Prend le meilleur gain immédiat : chkobba, puis haya, puis carreaux, puis nombre de cartes | ✅ |
-| `OmniscientMCTS` | Simule la suite en voyant toutes les cartes, ordre du paquet compris | ✅ |
-| `ISMCTSAgent` | Simule la suite en devinant les cartes cachées | À venir |
+| `RandomAgent` | Joue un coup légal au hasard | Non |
+| `GreedyAgent` | Prend le meilleur gain immédiat : chkobba, puis haya, puis carreaux, puis nombre de cartes | Non |
+| `ISMCTSAgent` | Simule la suite dans plusieurs mondes possibles | Non |
+| `LearnedISMCTS` | Comme `ISMCTSAgent`, avec des simulations courtes et une estimation apprise | Non |
+| `OmniscientMCTS` | Simule la suite en voyant toutes les cartes, ordre du paquet compris | Oui |
 
 Premiers résultats, sur 200 manches en alternant le premier joueur :
 
 | Match | Gagnées | Nulles | Perdues |
 |---|---|---|---|
 | Glouton contre aléatoire | 136 | 23 | 41 |
+| ISMCTS (200 simulations par coup) contre aléatoire | 147 | 25 | 28 |
+| ISMCTS avec apprentissage (200 simulations par coup) contre aléatoire | 164 | 14 | 22 |
 | MCTS omniscient (500 simulations par coup) contre glouton | 174 | 10 | 16 |
+
+Ces matchs vérifient que chaque agent joue mieux qu'un adversaire simple. Ils ne suffisent pas à classer les agents entre eux, car les adversaires et les nombres de simulations diffèrent. L'étape M7 fera ces comparaisons.
 
 Pour refaire le premier match :
 
@@ -125,7 +131,7 @@ print("Nulles  :", results.count(0.5))
 print("Perdues :", results.count(0.0))
 ```
 
-Les graines sont fixées, donc ce programme redonne toujours les mêmes nombres. Le second match est rejoué par `python -m pytest -m slow -s`, qui affiche son résultat.
+Les graines sont fixées, donc ce programme redonne toujours les mêmes nombres. Les trois autres matchs sont rejoués par `python -m pytest -m slow -s`, qui affiche leurs résultats.
 
 ## La recherche MCTS
 
@@ -142,6 +148,22 @@ $$\frac{Q}{N} + c \sqrt{\frac{\ln N_{parent}}{N}}$$
 
 `Q` est la somme des résultats du coup, `N` son nombre de visites et `c` le poids de l'exploration (1,41 par défaut).
 
+Quand des cartes sont cachées, la recherche a lieu séparément dans chaque monde imaginé. On additionne ensuite les visites de chaque coup sur tous les arbres.
+
+## L'apprentissage par renforcement
+
+`LearnedISMCTS` ne simule pas la manche jusqu'au bout : il joue 4 coups au hasard, puis demande à une fonction de valeur `V` qui est en train de gagner.
+
+- **Le modèle.** `V` est une fonction logistique de 16 nombres : 8 écarts entre les joueurs (cartes, carreaux, 7, 6, haya, chkobbas, dernier à avoir capturé, joueur au trait), et les mêmes multipliés par l'avancement de la manche. Elle n'utilise que l'information publique.
+- **L'entraînement.** L'agent joue 20 000 manches contre lui-même. Après chaque coup, la méthode TD(0) rapproche `V` de la valeur de la position suivante, ou du vrai résultat en fin de manche.
+- **La précision.** Sur 300 manches aléatoires jamais vues, l'erreur quadratique moyenne est de 0,152, contre 0,216 en répondant toujours 0,5.
+
+Les poids appris sont dans [`models/value.json`](models/value.json). Pour refaire l'entraînement, en moins d'une minute :
+
+```bash
+python train.py
+```
+
 ## Fonctionnement du moteur
 
 Les règles tiennent toutes dans [`game.py`](game.py).
@@ -157,7 +179,7 @@ Dans le code, les couleurs sont notées `D` (carreau), `C` (cœur), `P` (pique) 
 
 Trois principes guident le projet :
 
-- **Pas de triche.** Les agents aléatoire et glouton, comme `determinize()`, reçoivent une observation, jamais l'état réel. Seul l'agent omniscient voit toutes les cartes, car c'est son rôle dans la comparaison.
+- **Pas de triche.** Les agents reçoivent une observation, jamais l'état réel. Seul l'agent omniscient voit toutes les cartes, car c'est son rôle dans la comparaison.
 - **Des parties reproductibles.** La même graine redonne la même manche, même dans un autre processus Python.
 - **Une seule source pour les règles.** Les agents s'appuient sur `game.py`, comme le feront les expériences et l'application.
 
@@ -165,17 +187,18 @@ Trois principes guident le projet :
 
 ```bash
 python -m pytest             # tests rapides
-python -m pytest -m slow     # force de jeu : environ 1 min 30 sur 8 coeurs
+python -m pytest -m slow     # force de jeu : environ 3 minutes sur 8 coeurs
 ```
 
-Les 116 tests rapides vérifient notamment :
+Les 148 tests rapides vérifient notamment :
 
 - chaque règle de capture et chaque point du score, égalités comprises ;
 - 2 000 manches aléatoires, avec et sans capture obligatoire : 36 coups chacune et 40 cartes uniques après chaque coup ;
 - l'absence de fuite : changer les cartes cachées ne change ni l'observation ni le tirage ;
 - l'équité du tirage, par carte et par combinaison de 3 cartes ;
 - les priorités de l'agent glouton ;
-- le MCTS face à une exploration complète : sur 16 fins de manche, il choisit toujours un coup optimal ;
+- le MCTS et l'ISMCTS face à une exploration complète : sur 16 fins de manche, ils choisissent toujours un coup optimal ;
+- la fonction de valeur : symétrie entre les joueurs, apprentissage reproductible et précision sur des manches jamais vues ;
 - la reproductibilité entre deux processus.
 
 ## Organisation du dépôt
@@ -183,11 +206,16 @@ Les 116 tests rapides vérifient notamment :
 ```
 game.py               règles, état, score, information cachée
 mcts.py               recherche arborescente Monte Carlo (UCT)
+value.py              fonction de valeur apprise
+train.py              entraînement contre soi-même
 agents.py             agents, manches et matchs
 tests/test_game.py    tests du moteur
 tests/test_agents.py  tests des agents de référence
-tests/test_mcts.py    tests du MCTS et de l'agent omniscient
+tests/test_mcts.py    tests du MCTS et des agents qui l'utilisent
+tests/test_value.py   tests de la fonction de valeur et de l'entraînement
 tests/test_smoke.py   vérification de l'installation
+models/               poids appris
+results/              résultats bruts (CSV)
 docs/images/          illustrations de ce README
 pytest.ini            configuration des tests
 requirements.txt      dépendances
