@@ -1,4 +1,4 @@
-"""Recherche arborescente Monte Carlo (UCT), avec ou sans cartes cachées."""
+"""Monte Carlo Tree Search (UCT), with or without hidden cards."""
 
 import math
 import random
@@ -7,31 +7,31 @@ from dataclasses import dataclass, field
 
 from game import ChkobbaState, Move, Obs, determinize
 
-# Estime le résultat d'une manche en cours pour un joueur, entre 0 et 1.
+# Estimates the result of an unfinished round for a player, between 0 and 1.
 Evaluate = Callable[[ChkobbaState, int], float]
 
 
 @dataclass(slots=True)
 class Node:
-    """Position atteinte après `move`, joué par `player`."""
+    """Position reached after `move`, played by `player`."""
 
-    move: Move | None  # None pour la racine
+    move: Move | None  # None for the root
     player: int
-    untried: list[Move]  # coups pas encore essayés depuis cette position
+    untried: list[Move]  # moves not tried yet from this position
     children: list["Node"] = field(default_factory=list)
     visits: int = 0
-    total: float = 0.0  # somme des récompenses, du point de vue de `player`
+    total: float = 0.0  # sum of the rewards, from the point of view of `player`
 
 
 def new_node(state: ChkobbaState, move: Move | None, rng: random.Random) -> Node:
-    """Noeud pour `state`, où `move` vient d'être joué par l'autre joueur."""
+    """Node for `state`, where `move` has just been played by the other player."""
     untried = [] if state.is_terminal() else state.legal_moves()
     rng.shuffle(untried)
     return Node(move, 1 - state.current_player, untried)
 
 
 def uct_score(child: Node, parent_visits: int, c: float) -> float:
-    """Q/N (exploiter les bons coups) + c * sqrt(ln(N_parent) / N) (explorer les autres)."""
+    """Q/N (exploit the good moves) + c * sqrt(ln(N_parent) / N) (explore the others)."""
     exploration = math.sqrt(math.log(parent_visits) / child.visits)
     return child.total / child.visits + c * exploration
 
@@ -39,9 +39,9 @@ def uct_score(child: Node, parent_visits: int, c: float) -> float:
 def select_and_expand(
     root: Node, state: ChkobbaState, c: float, rng: random.Random
 ) -> list[Node]:
-    """Descend dans l'arbre et y ajoute un noeud. Joue les coups sur `state`.
+    """Go down the tree and add one node to it. Play the moves on `state`.
 
-    Renvoie le chemin suivi, de la racine au dernier noeud.
+    Return the path followed, from the root to the last node.
     """
     path = [root]
     node = root
@@ -62,10 +62,10 @@ def select_and_expand(
 def rollout(
     state: ChkobbaState, rng: random.Random, evaluate: Evaluate | None, rollout_moves: int
 ) -> tuple[float, float]:
-    """Joue au hasard et renvoie le résultat pour les joueurs 0 et 1.
+    """Play at random and return the result for players 0 and 1.
 
-    Sans `evaluate`, on joue jusqu'à la fin de la manche. Sinon, on s'arrête après
-    `rollout_moves` coups et on estime la suite, sauf si la manche est déjà finie.
+    Without `evaluate`, play until the end of the round. Otherwise, stop after
+    `rollout_moves` moves and estimate the rest, unless the round is already over.
     """
     n_moves = 0
     while not state.is_terminal():
@@ -78,7 +78,7 @@ def rollout(
 
 
 def backpropagate(path: list[Node], rewards: tuple[float, float]) -> None:
-    """Ajoute le résultat à chaque noeud, du point de vue du joueur de ce noeud."""
+    """Add the result to each node, from the point of view of that node's player."""
     for node in path:
         node.visits += 1
         node.total += rewards[node.player]
@@ -92,9 +92,9 @@ def search(
     evaluate: Evaluate | None = None,
     rollout_moves: int = 0,
 ) -> Node:
-    """Construit un arbre en `n_simulations` simulations et renvoie sa racine.
+    """Build a tree with `n_simulations` simulations and return its root.
 
-    `state` n'est pas modifié. Voir `rollout` pour `evaluate` et `rollout_moves`.
+    `state` is not modified. See `rollout` for `evaluate` and `rollout_moves`.
     """
     root = new_node(state, None, rng)
     for _ in range(n_simulations):
@@ -105,7 +105,7 @@ def search(
 
 
 def merge_roots(roots: list[Node]) -> Node:
-    """Additionne les visites et récompenses de chaque coup dans tous les arbres."""
+    """Add up the visits and rewards of each move across all the trees."""
     merged = Node(None, roots[0].player, [])
     by_move: dict[Move, Node] = {}
     for root in roots:
@@ -128,9 +128,9 @@ def determinized_search(
     evaluate: Evaluate | None = None,
     rollout_moves: int = 0,
 ) -> Node:
-    """Cherche dans `n_worlds` mondes tirés au hasard, avec un arbre indépendant par monde.
+    """Search in `n_worlds` randomly sampled worlds, with one independent tree per world.
 
-    `n_simulations` est le total : il est réparti entre les mondes à une unité près.
+    `n_simulations` is the total: it is split between the worlds as evenly as possible.
     """
     n_worlds = min(n_worlds, n_simulations)
     per_world, remainder = divmod(n_simulations, n_worlds)
@@ -143,6 +143,6 @@ def determinized_search(
 
 
 def most_visited_move(root: Node, rng: random.Random) -> Move:
-    """Coup le plus visité ; à égalité, la meilleure récompense totale, puis le hasard."""
+    """Most visited move; ties go to the best total reward, then to chance."""
     best = max((child.visits, child.total) for child in root.children)
     return rng.choice([n.move for n in root.children if (n.visits, n.total) == best])

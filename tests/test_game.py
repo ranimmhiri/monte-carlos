@@ -1,4 +1,4 @@
-"""Tests des règles du jeu."""
+"""Tests of the game rules."""
 
 import copy
 import os
@@ -32,11 +32,11 @@ def legal(hand: str, table: str, forced_capture: bool = True) -> list[Move]:
 
 
 def same_moves(actual: list[Move], expected: list[Move]) -> bool:
-    """Mêmes coups, sans doublon, quel que soit l'ordre."""
+    """Same moves, without duplicates, in any order."""
     return len(actual) == len(expected) and set(actual) == set(expected)
 
 
-# --- Cartes et donne ---
+# --- Cards and deal ---
 
 
 def test_deck_has_40_unique_cards() -> None:
@@ -79,7 +79,7 @@ def test_deal_depends_only_on_seed() -> None:
     assert first != ChkobbaState.new(random.Random(2), 0, Rules())
 
 
-# --- Coups légaux ---
+# --- Legal moves ---
 
 
 def test_reference_case() -> None:
@@ -131,7 +131,7 @@ def test_moves_come_from_current_player() -> None:
     assert state.legal_moves() == [move("6D")]
 
 
-# Tables de 10 cartes : beaucoup de sommes, donc un ordre instable se verrait.
+# Tables of 10 cards: many sums, so an unstable order would show.
 PRINT_MOVES = """
 import random
 from game import ChkobbaState, Rules
@@ -145,8 +145,8 @@ for seed in range(50):
 """
 
 
-# Manches entières : tout l'état est affiché après chaque coup, ainsi qu'un tirage.
-# Les captures sont triées, car l'affichage d'un frozenset n'a pas d'ordre fixe.
+# Whole rounds: the full state is printed after each move, along with one sample.
+# Captures are sorted, because printing a frozenset has no fixed order.
 PRINT_ROUNDS = """
 import random
 from game import ChkobbaState, determinize
@@ -183,7 +183,7 @@ def test_results_do_not_depend_on_hash_seed(script: str) -> None:
     assert outputs[0] == outputs[1]
 
 
-# --- Jouer un coup ---
+# --- Playing a move ---
 
 
 def position(
@@ -305,12 +305,12 @@ def test_leftovers_stay_unscored_without_any_capture() -> None:
 @pytest.mark.parametrize(
     "illegal",
     [
-        move("6C"),  # carte de l'adversaire
-        move("5D"),  # pose alors qu'une prise est obligatoire
-        move("5D", "2C 3P"),  # somme alors qu'une carte égale est présente
-        move("5D", "5P 2C"),  # carte égale plus une autre
-        move("9D", "5P"),  # mauvaise somme
-        move("9D", "4T 5T"),  # cartes absentes de la table
+        move("6C"),  # opponent's card
+        move("5D"),  # placed although a capture is mandatory
+        move("5D", "2C 3P"),  # sum although an equal card is present
+        move("5D", "5P 2C"),  # equal card plus another one
+        move("9D", "5P"),  # wrong sum
+        move("9D", "4T 5T"),  # cards not on the table
     ],
 )
 def test_illegal_move_is_rejected_and_changes_nothing(illegal: Move) -> None:
@@ -326,7 +326,7 @@ def test_no_move_after_the_end() -> None:
         finished().apply(move("5D"))
 
 
-# --- Score ---
+# --- Scoring ---
 
 BLACK_CARDS = [Card(rank, suit) for suit in "PT" for rank in (1, 2, 3, 4, 5, 8, 9, 10)]
 HEARTS = [Card(rank, "C") for rank in (1, 2, 3, 4, 5, 8, 9, 10)]
@@ -334,7 +334,7 @@ HEARTS = [Card(rank, "C") for rank in (1, 2, 3, 4, 5, 8, 9, 10)]
 
 @pytest.mark.parametrize("size0, expected", [(20, (0, 0)), (21, (1, 0)), (19, (0, 1))])
 def test_cards_point(size0: int, expected: tuple[int, int]) -> None:
-    # Des cartes sans 6, ni 7, ni carreau : seul leur nombre compte ici.
+    # Cards with no 6, 7 or diamond: only their number matters here.
     neutral = (BLACK_CARDS + HEARTS) * 2
     state = finished()
     state.piles = [neutral[:size0], neutral[: 40 - size0]]
@@ -354,7 +354,7 @@ def test_diamonds_point(pile0: str, pile1: str, expected: tuple[int, int]) -> No
 
 
 def test_haya_point() -> None:
-    # Un 7 chacun : la bermila est à égalité, il ne reste que la haya.
+    # One 7 each: the bermila is tied, only the haya is left.
     assert finished("7D", "7C").scores() == (1, 0)
     assert finished("7C", "7D").scores() == (0, 1)
 
@@ -362,9 +362,9 @@ def test_haya_point() -> None:
 @pytest.mark.parametrize(
     "pile0, pile1, expected",
     [
-        ("7C 7P", "7T 6D 6C 6P 6T", (1, 0)),  # plus de 7 : les 6 ne comptent pas
-        ("7C 6C", "7P 6P 6T", (0, 1)),  # autant de 7 : les 6 départagent
-        ("7C 6C", "7P 6P", (0, 0)),  # égalité totale
+        ("7C 7P", "7T 6D 6C 6P 6T", (1, 0)),  # more 7s: the 6s do not count
+        ("7C 6C", "7P 6P 6T", (0, 1)),  # same number of 7s: the 6s decide
+        ("7C 6C", "7P 6P", (0, 0)),  # full tie
     ],
 )
 def test_bermila_point(pile0: str, pile1: str, expected: tuple[int, int]) -> None:
@@ -373,6 +373,17 @@ def test_bermila_point(pile0: str, pile1: str, expected: tuple[int, int]) -> Non
 
 def test_each_chkobba_scores_one() -> None:
     assert finished(chkobbas=(2, 3)).scores() == (2, 3)
+
+
+def test_score_details_add_up_to_the_score() -> None:
+    state = finished("7D 7C 1D 2D 3D 4D 5D", "7P 6P", chkobbas=(2, 1))
+    assert state.score_details(0) == {
+        "cards": 0, "diamonds": 1, "haya": 1, "bermila": 1, "chkobbas": 2,
+    }
+    assert state.score_details(1) == {
+        "cards": 0, "diamonds": 0, "haya": 0, "bermila": 0, "chkobbas": 1,
+    }
+    assert state.scores() == (5, 1)
 
 
 @pytest.mark.parametrize(
@@ -388,7 +399,7 @@ def test_reward_is_undefined_before_the_end() -> None:
         ChkobbaState.new(random.Random(1)).reward(0)
 
 
-# --- Manches entières ---
+# --- Whole rounds ---
 
 
 def play_randomly(state: ChkobbaState, rng: random.Random) -> None:
@@ -425,11 +436,11 @@ def test_1000_random_rounds(forced_capture: bool) -> None:
         assert state.reward(0) + state.reward(1) == 1
 
 
-# --- Information cachée ---
+# --- Hidden information ---
 
 
 def random_positions() -> Iterator[ChkobbaState]:
-    """Toutes les positions, du début à la fin, de quelques manches au hasard."""
+    """All the positions, from start to end, of a few random rounds."""
     for seed in range(20):
         rng = random.Random(seed)
         state = ChkobbaState.new(rng, seed % 2, Rules(forced_capture=seed % 4 < 2))
@@ -440,7 +451,7 @@ def random_positions() -> Iterator[ChkobbaState]:
 
 
 def with_other_hidden_cards(state: ChkobbaState, player: int, rng: random.Random) -> ChkobbaState:
-    """Même état, mais la main adverse et le paquet vus par `player` sont remélangés."""
+    """Same state, but the cards hidden from `player` (opponent's hand, deck) are reshuffled."""
     other = state.clone()
     hidden = other.hands[1 - player] + other.deck
     rng.shuffle(hidden)
@@ -479,7 +490,7 @@ def test_observation_is_immutable_and_independent_of_state() -> None:
     obs = state.observation(0)
     with pytest.raises(FrozenInstanceError):
         obs.table = ()
-    hash(obs)  # échouerait si un champ était une liste
+    hash(obs)  # would fail if a field were a list
     before = copy.deepcopy(obs)
     play_randomly(state, rng)
     assert obs == before
@@ -495,7 +506,7 @@ def test_hidden_cards_change_neither_observation_nor_sample(player: int) -> None
         obs, other_obs = state.observation(player), other.observation(player)
         assert obs == other_obs
         assert determinize(obs, random.Random(5)) == determinize(other_obs, random.Random(5))
-    assert different > 500  # sinon le test ne comparerait que des états identiques
+    assert different > 500  # otherwise the test would only compare identical states
 
 
 @pytest.mark.parametrize("player", [0, 1])
@@ -529,7 +540,7 @@ def test_opponent_hand_is_known_once_deck_is_empty(player: int) -> None:
             sample = determinize(state.observation(player), rng)
             assert sorted(sample.hands[1 - player]) == sorted(state.hands[1 - player])
             checked += 1
-    assert checked == 20 * 7  # la dernière donne : 6 coups, plus la position finale
+    assert checked == 20 * 7  # the last deal: 6 moves, plus the final position
 
 
 def test_sampling_is_uniform_per_card() -> None:
@@ -539,20 +550,20 @@ def test_sampling_is_uniform_per_card() -> None:
     for _ in range(3000):
         for card in determinize(obs, rng).hands[1]:
             counts[card] = counts.get(card, 0) + 1
-    expected = 3000 * 3 / 33  # 3 cartes tirées parmi les 33 jamais vues
+    expected = 3000 * 3 / 33  # 3 cards drawn from the 33 never seen
     assert len(counts) == 33
     assert all(0.7 * expected < count < 1.3 * expected for count in counts.values())
 
 
 def test_sampling_is_uniform_per_combination() -> None:
-    """Détecte des cartes liées entre elles, invisibles en comptant carte par carte."""
+    """Detects cards that depend on each other, which counting card by card would miss."""
     rng = random.Random(1)
     state = ChkobbaState.new(rng)
-    for _ in range(24):  # après 4 donnes : 3 cartes adverses et 6 dans le paquet
+    for _ in range(24):  # after 4 deals: 3 opponent cards and 6 in the deck
         state.apply(rng.choice(state.legal_moves()))
     obs = state.observation(0)
     assert (obs.opponent_hand_size, obs.deck_size) == (3, 6)
     counts = Counter(frozenset(determinize(obs, rng).hands[1]) for _ in range(8400))
-    expected = 8400 / 84  # 84 mains possibles : 3 cartes parmi 9
+    expected = 8400 / 84  # 84 possible hands: 3 cards out of 9
     assert len(counts) == 84
     assert all(0.5 * expected < count < 1.5 * expected for count in counts.values())

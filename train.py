@@ -1,34 +1,34 @@
-"""Entraîne la fonction de valeur : l'agent joue contre lui-même (TD(0), epsilon-glouton)."""
+"""Trains the value function: the agent plays against itself (TD(0), epsilon-greedy)."""
 
 import csv
 import random
 from pathlib import Path
 
 from game import ChkobbaState, Move
-from value import MODEL_PATH, ValueFunction, features
+from value import MODEL_PATH, SCALES, ValueFunction, features
 
 CURVE_PATH = Path(__file__).resolve().parent / "results" / "learning_curve.csv"
 N_ROUNDS = 20_000
-EPSILON = 0.1  # part de coups joués au hasard, pour découvrir d'autres positions
+EPSILON = 0.1  # share of random moves, to discover other positions
 FIRST_LEARNING_RATE = 0.05
 LAST_LEARNING_RATE = 0.001
 N_VALIDATION_ROUNDS = 500
 CURVE_STEP = 1000
 
-Sample = tuple[list[float], float]  # caractéristiques d'une position, résultat final
+Sample = tuple[list[float], float]  # features of a position, final result
 
 
 def value_or_reward(state: ChkobbaState, player: int, value: ValueFunction) -> float:
-    """Le vrai résultat si la manche est finie, sinon l'estimation."""
+    """The real result if the round is over, otherwise the estimate."""
     return state.reward(player) if state.is_terminal() else value(state, player)
 
 
 def choose_training_move(
     state: ChkobbaState, value: ValueFunction, epsilon: float, rng: random.Random
 ) -> Move:
-    """Un coup au hasard avec probabilité `epsilon`, sinon celui qui mène à la meilleure valeur.
+    """A random move with probability `epsilon`, otherwise the one leading to the best value.
 
-    Jouer un coup peut distribuer des cartes, mais la valeur ne les regarde pas.
+    Playing a move may deal new cards, but the value does not look at them.
     """
     moves = state.legal_moves()
     if len(moves) == 1 or rng.random() < epsilon:
@@ -43,22 +43,30 @@ def choose_training_move(
 
 
 def train_on_round(
-    value: ValueFunction, seed: str, first_player: int, epsilon: float, learning_rate: float
+    value: ValueFunction,
+    seed: str,
+    first_player: int,
+    epsilon: float,
+    learning_rate: float,
+    use_progress: bool = True,
 ) -> None:
-    """Joue une manche et corrige V après chaque coup.
+    """Play a round and correct V after each move.
 
-    On apprend du point de vue du joueur 0 ; par symétrie, cela suffit pour les deux.
+    We learn from player 0's point of view; by symmetry, this is enough for both players.
+    Without `use_progress`, the weights linked to progress stay at zero.
     """
     state = ChkobbaState.new(random.Random(f"{seed}:deal"), first_player)
     rng = random.Random(f"{seed}:policy")
     while not state.is_terminal():
         x = features(state, 0)
+        if not use_progress:
+            x[len(SCALES):] = [0.0] * len(SCALES)
         state.apply(choose_training_move(state, value, epsilon, rng))
         value.update(x, value_or_reward(state, 0, value), learning_rate)
 
 
 def random_round_samples(n_rounds: int, name: str) -> list[Sample]:
-    """Positions de manches jouées au hasard, jamais vues à l'entraînement."""
+    """Positions from rounds played at random, never seen in training."""
     samples = []
     for i in range(n_rounds):
         rng = random.Random(f"{name}:{i}")
@@ -75,18 +83,24 @@ def mean_squared_error(value: ValueFunction, samples: list[Sample]) -> float:
     return sum((value.predict(x) - result) ** 2 for x, result in samples) / len(samples)
 
 
-def train(n_rounds: int, validation: list[Sample]) -> tuple[ValueFunction, list[tuple[int, float]]]:
-    """Renvoie la fonction apprise et la courbe (manches jouées, erreur de validation)."""
+def train(
+    n_rounds: int,
+    validation: list[Sample],
+    epsilon: float = EPSILON,
+    first_learning_rate: float = FIRST_LEARNING_RATE,
+    use_progress: bool = True,
+) -> tuple[ValueFunction, list[tuple[int, float]]]:
+    """Return the learned function and the curve (rounds played, validation error)."""
     value = ValueFunction()
     curve = [(0, mean_squared_error(value, validation))]
     for i in range(n_rounds):
-        # Le pas diminue régulièrement : on apprend vite, puis on stabilise les poids.
+        # The learning rate decreases steadily: learn fast first, then stabilise the weights.
         progress = i / n_rounds
-        learning_rate = FIRST_LEARNING_RATE + progress * (LAST_LEARNING_RATE - FIRST_LEARNING_RATE)
-        train_on_round(value, f"train:{i}", i % 2, EPSILON, learning_rate)
+        learning_rate = first_learning_rate + progress * (LAST_LEARNING_RATE - first_learning_rate)
+        train_on_round(value, f"train:{i}", i % 2, epsilon, learning_rate, use_progress)
         if (i + 1) % CURVE_STEP == 0:
             curve.append((i + 1, mean_squared_error(value, validation)))
-            print(f"{i + 1} manches : erreur {curve[-1][1]:.4f} (au départ {curve[0][1]:.4f})")
+            print(f"{i + 1} rounds: error {curve[-1][1]:.4f} (at the start {curve[0][1]:.4f})")
     return value, curve
 
 

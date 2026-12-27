@@ -1,4 +1,4 @@
-"""Tests de la recherche MCTS et des agents qui l'utilisent."""
+"""Tests of the MCTS search and of the agents that use it."""
 
 import copy
 import math
@@ -49,7 +49,7 @@ def all_nodes(root: Node) -> list[Node]:
     return [root] + [node for child in root.children for node in all_nodes(child)]
 
 
-# --- Arbre ---
+# --- Tree ---
 
 
 def test_uct_score() -> None:
@@ -66,7 +66,7 @@ def test_every_simulation_is_counted_once() -> None:
     assert {child.move for child in root.children} == set(state.legal_moves())
     for node in all_nodes(root):
         assert 0 <= node.total <= node.visits
-        # La première visite d'un noeud s'arrête sur lui, les suivantes vont plus loin.
+        # The first visit to a node stops there, the next ones go further.
         if node is not root and node.children:
             assert sum(child.visits for child in node.children) == node.visits - 1
 
@@ -111,12 +111,12 @@ def test_most_visited_move_and_ties() -> None:
     assert chosen((a, 5, 2.0), (b, 5, 2.0), (c, 4, 4.0)) == {a, b}
 
 
-# --- Agent omniscient ---
+# --- Omniscient agent ---
 
 
 @pytest.mark.parametrize("player", [0, 1])
 def test_finds_obvious_winning_move(player: int) -> None:
-    # Prendre le 7 de carreau donne la haya et la bermila ; sinon l'adversaire le prend.
+    # Taking the 7 of diamonds gives haya and bermila; otherwise the opponent takes it.
     hands = [cards("7P 1C"), cards("7C")]
     if player == 1:
         hands.reverse()
@@ -128,7 +128,7 @@ def test_finds_obvious_winning_move(player: int) -> None:
 
 
 def exact_value(state: ChkobbaState, player: int) -> float:
-    """Résultat pour `player` si les deux jouent parfaitement (exploration complète)."""
+    """Result for `player` if both play perfectly (exhaustive search)."""
     if state.is_terminal():
         return state.reward(player)
     values = []
@@ -140,7 +140,7 @@ def exact_value(state: ChkobbaState, player: int) -> float:
 
 
 def test_agrees_with_exhaustive_search_at_the_end() -> None:
-    """Sur la dernière donne, le coup choisi est optimal, même face à une bonne défense."""
+    """On the last deal, the chosen move is optimal, even against a good defence."""
     checked = [0, 0]
     for seed in range(200):
         state = random_position(seed, 30)
@@ -151,11 +151,11 @@ def test_agrees_with_exhaustive_search_at_the_end() -> None:
             after.apply(legal_move)
             values[legal_move] = exact_value(after, player)
         if len(set(values.values())) == 1 or checked[player] == 8:
-            continue  # tous les coups se valent : rien à vérifier
+            continue  # all the moves are equal: nothing to check
         agent = OmniscientMCTS(n_simulations=1000)
         chosen = agent.choose_from_state(state, list(values), random.Random(seed))
         assert values[chosen] == max(values.values())
-        # Le paquet est vide : l'agent sans triche connaît lui aussi la main adverse.
+        # The deck is empty: the agent that does not cheat also knows the opponent's hand.
         fair_agent = ISMCTSAgent(n_simulations=3000)
         chosen = fair_agent.choose(state.observation(player), list(values), random.Random(seed))
         assert values[chosen] == max(values.values())
@@ -177,7 +177,7 @@ def test_at_least_one_simulation_is_required() -> None:
 
 
 class VandalMCTS(OmniscientMCTS):
-    """Abîme l'état reçu avant de choisir."""
+    """Damages the state it receives before choosing."""
 
     def choose_from_state(
         self, state: ChkobbaState, legal_moves: list[Move], rng: random.Random
@@ -191,7 +191,7 @@ def test_agent_only_gets_a_copy_of_the_state() -> None:
     assert len(play_round(VandalMCTS(), RandomAgent(), 1, 0).history) == 36
 
 
-# --- Agent à information cachée ---
+# --- Hidden-information agent ---
 
 
 @pytest.mark.parametrize(
@@ -240,7 +240,7 @@ def test_merge_adds_visits_and_rewards_of_each_move() -> None:
 
 
 def with_other_hidden_cards(state: ChkobbaState, player: int, rng: random.Random) -> ChkobbaState:
-    """Même état, mais la main adverse et le paquet vus par `player` sont remélangés."""
+    """Same state, but the cards hidden from `player` (opponent's hand, deck) are reshuffled."""
     other = state.clone()
     hidden = other.hands[1 - player] + other.deck
     rng.shuffle(hidden)
@@ -257,13 +257,13 @@ def test_choice_does_not_depend_on_hidden_cards(agent_type: type[ISMCTSAgent]) -
         player = state.current_player
         other = with_other_hidden_cards(state, player, random.Random(seed))
         assert other != state
-        # On passe par choose_move, comme en partie : une fuite à cet endroit se verrait aussi.
+        # We go through choose_move, as in a real game: a leak there would show too.
         choices = [choose_move(agent, s, random.Random(seed)) for s in (state, other)]
         assert choices[0] == choices[1]
 
 
 class CheckedChoices:
-    """Vérifie chacun de ses choix, et qu'il ne reçoit qu'une observation."""
+    """Checks each of its choices, and that it only receives an observation."""
 
     n_choices = 0
 
@@ -307,7 +307,7 @@ def test_invalid_settings_are_rejected(settings: dict[str, int]) -> None:
         ISMCTSAgent(**settings)
 
 
-# --- Agent avec fonction de valeur ---
+# --- Agent with a value function ---
 
 
 @pytest.mark.parametrize("rollout_moves", [0, 4])
@@ -320,16 +320,16 @@ def test_evaluation_replaces_the_end_of_the_simulation(rollout_moves: int) -> No
         return 0.75 if player == 0 else 0.25
 
     root = search(state, 1, 1.41, random.Random(1), evaluate, rollout_moves)
-    assert evaluated == [10 + 1 + rollout_moves]  # un coup ajouté à l'arbre, puis le hasard
+    assert evaluated == [10 + 1 + rollout_moves]  # one move added to the tree, then random ones
     child = root.children[0]
     assert child.total == (0.75 if child.player == 0 else 0.25)
 
 
 def test_real_reward_is_used_when_the_round_ends_first() -> None:
     def forbidden(position: ChkobbaState, player: int) -> float:
-        raise AssertionError("estimation inutile : la manche est finie")
+        raise AssertionError("useless estimate: the round is over")
 
-    state = random_position(1, 32)  # 4 coups avant la fin
+    state = random_position(1, 32)  # 4 moves before the end
     with_evaluation = search(state, 50, 1.41, random.Random(1), forbidden, 4)
     assert with_evaluation == search(state, 50, 1.41, random.Random(1))
 
@@ -379,7 +379,7 @@ def test_choices_do_not_depend_on_hash_seed() -> None:
     assert outputs[0] == outputs[1]
 
 
-# --- Force de jeu ---
+# --- Playing strength ---
 
 
 def omniscient_against_greedy(seed: int) -> float:
@@ -399,9 +399,9 @@ def learned_against_random(seed: int) -> float:
     "play", [omniscient_against_greedy, ismcts_against_random, learned_against_random]
 )
 def test_beats_opponent_over_200_rounds(play: Callable[[int], float]) -> None:
-    # La moitié des coeurs seulement, pour laisser l'ordinateur utilisable.
+    # Only half of the cores, so that the computer stays usable.
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as pool:
         rewards = list(pool.map(play, range(200)))
     wins, draws, losses = (rewards.count(value) for value in (1.0, 0.5, 0.0))
-    print(f"{play.__name__} : {wins} gagnées, {draws} nulles, {losses} perdues")
+    print(f"{play.__name__}: {wins} won, {draws} drawn, {losses} lost")
     assert wins > losses

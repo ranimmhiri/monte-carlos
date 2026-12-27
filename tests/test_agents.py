@@ -1,4 +1,4 @@
-"""Tests des agents de référence et du déroulement des manches et des matchs."""
+"""Tests of the baseline agents and of how rounds and matches are played."""
 
 import os
 import random
@@ -26,7 +26,7 @@ def move(card: str, capture: str = "") -> Move:
 def greedy_choices(
     hand: str, table: str, opponent: str = "10T", forced_capture: bool = True
 ) -> set[Move]:
-    """Tous les coups que le glouton peut choisir, selon le tirage."""
+    """All the moves the greedy agent can choose, depending on the random draw."""
     rules = Rules(forced_capture=forced_capture)
     state = ChkobbaState([cards(hand), cards(opponent)], cards(table), [], 0, rules)
     obs, moves = state.observation(0), state.legal_moves()
@@ -44,7 +44,7 @@ def test_random_agent_can_play_every_legal_move() -> None:
 
 
 def test_greedy_prefers_chkobba_to_haya() -> None:
-    # Le 10 vide la table ; le 7 de carreau prendrait le 7 de coeur.
+    # The 10 empties the table; the 7 of diamonds would take the 7 of hearts.
     assert greedy_choices("7D 10P", "7C 3P") == {move("10P", "7C 3P")}
 
 
@@ -86,11 +86,11 @@ def test_greedy_breaks_ties_at_random() -> None:
     assert greedy_choices("5P", "5C 5T") == {move("5P", "5C"), move("5P", "5T")}
 
 
-# --- Manches ---
+# --- Rounds ---
 
 
 class SpyAgent(RandomAgent):
-    """Joue au hasard, note ce qu'il reçoit et peut gaspiller du hasard."""
+    """Plays at random, records what it receives and can waste randomness."""
 
     def __init__(self, wasted: int = 0) -> None:
         self.wasted = wasted
@@ -104,7 +104,7 @@ class SpyAgent(RandomAgent):
 
 
 class CheatingAgent(Agent):
-    """Joue une carte qu'il n'a pas."""
+    """Plays a card it does not have."""
 
     def choose(self, obs: Obs, legal_moves: list[Move], rng: random.Random) -> Move:
         return Move(Card(99, "D"))
@@ -130,7 +130,7 @@ def test_same_seed_gives_same_round(first_player: int) -> None:
 
 
 def dealt_hands(final: ChkobbaState) -> list[list[Card]]:
-    """Main reçue à chaque donne : ce sont les 3 cartes jouées par chacun en 6 coups."""
+    """Hand received at each deal: the 3 cards each player plays in 6 moves."""
     played = [m.card for m in final.history]
     return [sorted(played[i + j: i + 6: 2]) for i in range(0, 36, 6) for j in (0, 1)]
 
@@ -171,7 +171,7 @@ def test_rounds_do_not_depend_on_hash_seed() -> None:
     assert outputs[0] == outputs[1]
 
 
-# --- Matchs ---
+# --- Matches ---
 
 
 @pytest.mark.parametrize(
@@ -184,7 +184,7 @@ def test_match_winner(totals: tuple[int, int], winner: int | None) -> None:
 
 @pytest.mark.parametrize("target_score", [1, 11])
 def test_match_never_ends_level(target_score: int) -> None:
-    # Avec un objectif de 1 point, les égalités à départager sont fréquentes.
+    # With a target of 1 point, ties that need another round are frequent.
     rules = Rules(target_score=target_score)
     for seed in range(50):
         totals = play_match(RandomAgent(), RandomAgent(), seed, rules)
@@ -210,7 +210,7 @@ def test_same_seed_gives_same_match() -> None:
     assert matches[0] == matches[1]
 
 
-# --- Force de jeu ---
+# --- Playing strength ---
 
 
 @pytest.mark.slow

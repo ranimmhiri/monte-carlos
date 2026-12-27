@@ -1,4 +1,4 @@
-"""Vérifie que l'environnement du projet est correctement installé."""
+"""Checks that the project environment is installed correctly."""
 
 import importlib
 import sys

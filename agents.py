@@ -1,4 +1,4 @@
-"""Agents, et fonctions qui les font jouer l'un contre l'autre."""
+"""Agents, and the functions that make them play against each other."""
 
 import random
 from abc import ABC, abstractmethod
@@ -11,22 +11,22 @@ HAYA = Card(7, "D")
 
 
 class Agent(ABC):
-    """Un joueur : il choisit un coup d'après ce qu'il voit, jamais d'après l'état réel."""
+    """A player: it chooses a move from what it sees, never from the real state."""
 
     @abstractmethod
     def choose(self, obs: Obs, legal_moves: list[Move], rng: random.Random) -> Move:
-        """Renvoie un des coups de `legal_moves`."""
+        """Return one of the moves in `legal_moves`."""
 
 
 class RandomAgent(Agent):
-    """Joue un coup légal au hasard."""
+    """Plays a random legal move."""
 
     def choose(self, obs: Obs, legal_moves: list[Move], rng: random.Random) -> Move:
         return rng.choice(legal_moves)
 
 
 class GreedyAgent(Agent):
-    """Prend le meilleur gain immédiat, sans penser à la suite."""
+    """Takes the best immediate gain, without thinking ahead."""
 
     def choose(self, obs: Obs, legal_moves: list[Move], rng: random.Random) -> Move:
         best = max(greedy_key(obs, move) for move in legal_moves)
@@ -34,10 +34,10 @@ class GreedyAgent(Agent):
 
 
 def greedy_key(obs: Obs, move: Move) -> tuple[bool, bool, int, int]:
-    """Gain immédiat du coup : chkobba, haya, nombre de carreaux, nombre de cartes.
+    """Immediate gain of the move: chkobba, haya, number of diamonds, number of cards.
 
-    Python compare les tuples de gauche à droite : un critère ne sert qu'à départager
-    les précédents.
+    Python compares tuples from left to right: a criterion is only used to break ties
+    between the previous ones.
     """
     if not move.capture:
         return False, False, 0, 0
@@ -47,14 +47,14 @@ def greedy_key(obs: Obs, move: Move) -> tuple[bool, bool, int, int]:
 
 
 class ISMCTSAgent(Agent):
-    """MCTS qui ne voit pas les cartes cachées : il cherche dans des mondes possibles."""
+    """MCTS that does not see the hidden cards: it searches in possible worlds."""
 
-    evaluate: Evaluate | None = None  # sans estimation : simulations jusqu'à la fin
+    evaluate: Evaluate | None = None  # no estimate: simulations run to the end
     rollout_moves: int = 0
 
     def __init__(self, n_simulations: int = 1000, c: float = 1.41, n_worlds: int = 10) -> None:
         if n_simulations < 1 or n_worlds < 1:
-            raise ValueError("Il faut au moins une simulation et un monde")
+            raise ValueError("At least one simulation and one world are needed")
         self.n_simulations = n_simulations
         self.c = c
         self.n_worlds = n_worlds
@@ -69,7 +69,7 @@ class ISMCTSAgent(Agent):
 
 
 class LearnedISMCTS(ISMCTSAgent):
-    """ISMCTS aux simulations courtes : quelques coups au hasard, puis la valeur apprise."""
+    """ISMCTS with short simulations: a few random moves, then the learned value."""
 
     def __init__(
         self,
@@ -79,23 +79,23 @@ class LearnedISMCTS(ISMCTSAgent):
         rollout_moves: int = 4,
         evaluate: Evaluate | None = None,
     ) -> None:
-        """Par défaut, `evaluate` est la fonction entraînée par `train.py`."""
+        """By default, `evaluate` is the function trained by `train.py`."""
         super().__init__(n_simulations, c, n_worlds)
         if rollout_moves < 0:
-            raise ValueError("Le nombre de coups simulés ne peut pas être négatif")
+            raise ValueError("The number of simulated moves cannot be negative")
         self.rollout_moves = rollout_moves
         self.evaluate = ValueFunction.load() if evaluate is None else evaluate
 
 
 class OmniscientMCTS:
-    """MCTS qui voit la main adverse et l'ordre du paquet : la référence sans carte cachée.
+    """MCTS that sees the opponent's hand and the deck order: the baseline with no hidden card.
 
-    Ce n'est pas un `Agent`, car il reçoit l'état réel au lieu d'une observation.
+    It is not an `Agent`, because it receives the real state instead of an observation.
     """
 
     def __init__(self, n_simulations: int = 1000, c: float = 1.41) -> None:
         if n_simulations < 1:
-            raise ValueError("Il faut au moins une simulation")
+            raise ValueError("At least one simulation is needed")
         self.n_simulations = n_simulations
         self.c = c
 
@@ -111,7 +111,7 @@ Player = Agent | OmniscientMCTS
 
 
 def choose_move(agent: Player, state: ChkobbaState, rng: random.Random) -> Move:
-    """Demande son coup à `agent` : seul l'omniscient reçoit l'état, et c'est une copie."""
+    """Ask `agent` for its move: only the omniscient one gets the state, and it is a copy."""
     legal_moves = state.legal_moves()
     if isinstance(agent, OmniscientMCTS):
         return agent.choose_from_state(state.clone(), legal_moves, rng)
@@ -121,10 +121,10 @@ def choose_move(agent: Player, state: ChkobbaState, rng: random.Random) -> Move:
 def play_round(
     agent0: Player, agent1: Player, seed: int | str, first_player: int, rules: Rules = Rules()
 ) -> ChkobbaState:
-    """Joue une manche et renvoie l'état final.
+    """Play a round and return the final state.
 
-    La donne et chaque agent ont leur propre générateur : un agent qui consomme plus
-    de hasard ne change donc pas les cartes.
+    The deal and each agent have their own generator, so an agent that uses more
+    randomness does not change the cards.
     """
     agents = (agent0, agent1)
     rngs = (random.Random(f"{seed}:p0"), random.Random(f"{seed}:p1"))
@@ -138,9 +138,9 @@ def play_round(
 def play_match(
     agent0: Player, agent1: Player, seed: int | str, rules: Rules = Rules()
 ) -> tuple[int, int]:
-    """Enchaîne les manches jusqu'à la victoire et renvoie les totaux.
+    """Play rounds until someone wins the match and return the totals.
 
-    Le joueur 0 commence la première manche, puis on alterne.
+    Player 0 starts the first round, then the first player alternates.
     """
     totals = (0, 0)
     round_index = 0

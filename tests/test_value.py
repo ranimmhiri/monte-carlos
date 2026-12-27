@@ -1,4 +1,4 @@
-"""Tests de la fonction de valeur et de son entraînement."""
+"""Tests of the value function and its training."""
 
 import json
 import os
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from game import Card, ChkobbaState
-from train import Sample, choose_training_move, mean_squared_error, random_round_samples
+from train import Sample, choose_training_move, mean_squared_error, random_round_samples, train
 from value import FEATURE_NAMES, ValueFunction, features
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,7 +31,7 @@ def random_positions() -> Iterator[ChkobbaState]:
             state.apply(rng.choice(state.legal_moves()))
 
 
-# --- Caractéristiques ---
+# --- Features ---
 
 
 def test_features_of_a_known_position() -> None:
@@ -66,7 +66,7 @@ def test_value_ignores_hidden_cards(player: int) -> None:
         assert value(other, player) == value(state, player)
 
 
-# --- Apprentissage ---
+# --- Learning ---
 
 
 def test_update_moves_prediction_towards_target() -> None:
@@ -90,7 +90,7 @@ def test_save_and_load(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("player", [0, 1])
 def test_training_policy_picks_the_best_position_for_the_current_player(player: int) -> None:
-    # Avec un poids positif sur les cartes, chacun doit préférer capturer.
+    # With a positive weight on cards, each player should prefer to capture.
     value = ValueFunction([1.0] + [0.0] * 15)
     state = ChkobbaState([cards("5D 1D"), cards("5D 1D")], cards("5C 9P"), cards("2C"), player)
     for seed in range(20):
@@ -121,8 +121,14 @@ def test_training_does_not_depend_on_hash_seed() -> None:
     assert outputs[0] == outputs[1]
 
 
+def test_training_without_progress_leaves_its_weights_at_zero() -> None:
+    value, _ = train(20, random_round_samples(2, "validation"), use_progress=False)
+    assert all(weight != 0 for weight in value.weights[:8])
+    assert value.weights[8:] == [0.0] * 8
+
+
 def self_play_samples(value: ValueFunction, n_rounds: int) -> list[Sample]:
-    """Positions de manches jouées avec la politique apprise, sur de nouvelles graines."""
+    """Positions from rounds played with the learned policy, on new seeds."""
     samples = []
     for i in range(n_rounds):
         rng = random.Random(f"test:{i}")
@@ -137,8 +143,8 @@ def self_play_samples(value: ValueFunction, n_rounds: int) -> list[Sample]:
 
 def test_learned_value_predicts_unseen_rounds_better_than_one_half() -> None:
     value = ValueFunction.load()
-    always_half = ValueFunction()  # poids nuls : répond toujours 0.5
+    always_half = ValueFunction()  # zero weights: always answers 0.5
     for samples in (random_round_samples(300, "test"), self_play_samples(value, 300)):
         errors = mean_squared_error(value, samples), mean_squared_error(always_half, samples)
-        print(f"Erreur : {errors[0]:.4f} contre {errors[1]:.4f} en répondant toujours 0.5")
+        print(f"Error: {errors[0]:.4f} against {errors[1]:.4f} when always answering 0.5")
         assert errors[0] < errors[1]
