@@ -1,0 +1,26 @@
+{
+  "weights": {
+    "cards": 0.2740213746467142,
+    "diamonds": 0.35403538591878353,
+    "sevens": 0.4292568438584603,
+    "sixes": 0.09052070153609923,
+    "haya": 0.5581135838694284,
+    "chkobbas": 1.458256496818967,
+    "last_capturer": -0.05338102074750883,
+    "to_move": 0.047303565594238095,
+    "cards*progress": 0.705045797085992,
+    "diamonds*progress": 0.3539199809208509,
+    "sevens*progress": 0.2831608673981319,
+    "sixes*progress": 0.12335466881248223,
+    "haya*progress": 0.26588482310853284,
+    "chkobbas*progress": 0.46029622787552127,
+    "last_capturer*progress": 0.22302285727672871,
+    "to_move*progress": 0.1260153570370006
+  },
+  "training": {
+    "rounds": 20000,
+    "epsilon": 0.1,
+    "first_learning_rate": 0.05,
+    "last_learning_rate": 0.001
+  }
+}

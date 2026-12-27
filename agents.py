@@ -4,7 +4,8 @@ import random
 from abc import ABC, abstractmethod
 
 from game import Card, ChkobbaState, Move, Obs, Rules, match_winner
-from mcts import most_visited_move, search
+from mcts import Evaluate, determinized_search, most_visited_move, search
+from value import ValueFunction
 
 HAYA = Card(7, "D")
 
@@ -43,6 +44,47 @@ def greedy_key(obs: Obs, move: Move) -> tuple[bool, bool, int, int]:
     won = [move.card, *move.capture]
     chkobba = len(move.capture) == len(obs.table) and not obs.is_last_move()
     return chkobba, HAYA in won, sum(c.suit == "D" for c in won), len(won)
+
+
+class ISMCTSAgent(Agent):
+    """MCTS qui ne voit pas les cartes cachées : il cherche dans des mondes possibles."""
+
+    evaluate: Evaluate | None = None  # sans estimation : simulations jusqu'à la fin
+    rollout_moves: int = 0
+
+    def __init__(self, n_simulations: int = 1000, c: float = 1.41, n_worlds: int = 10) -> None:
+        if n_simulations < 1 or n_worlds < 1:
+            raise ValueError("Il faut au moins une simulation et un monde")
+        self.n_simulations = n_simulations
+        self.c = c
+        self.n_worlds = n_worlds
+
+    def choose(self, obs: Obs, legal_moves: list[Move], rng: random.Random) -> Move:
+        if len(legal_moves) == 1:
+            return legal_moves[0]
+        root = determinized_search(
+            obs, self.n_simulations, self.n_worlds, self.c, rng, self.evaluate, self.rollout_moves
+        )
+        return most_visited_move(root, rng)
+
+
+class LearnedISMCTS(ISMCTSAgent):
+    """ISMCTS aux simulations courtes : quelques coups au hasard, puis la valeur apprise."""
+
+    def __init__(
+        self,
+        n_simulations: int = 1000,
+        c: float = 1.41,
+        n_worlds: int = 10,
+        rollout_moves: int = 4,
+        evaluate: Evaluate | None = None,
+    ) -> None:
+        """Par défaut, `evaluate` est la fonction entraînée par `train.py`."""
+        super().__init__(n_simulations, c, n_worlds)
+        if rollout_moves < 0:
+            raise ValueError("Le nombre de coups simulés ne peut pas être négatif")
+        self.rollout_moves = rollout_moves
+        self.evaluate = ValueFunction.load() if evaluate is None else evaluate
 
 
 class OmniscientMCTS:
