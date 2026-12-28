@@ -2,6 +2,7 @@
 
 import random
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import fields, is_dataclass
 
 import pytest
@@ -248,3 +249,26 @@ def test_analysis_without_search_has_no_votes() -> None:
     match = create_match("greedy", 6)
     finish_round(match)
     assert analyse(match, 1).votes == ()
+
+
+def test_simultaneous_requests_play_the_ai_once() -> None:
+    match = create_match("ismcts", "test:together", 60)
+    alone = create_match("ismcts", "test:together", 60)
+
+    def request(_: int) -> bool:
+        try:
+            play_ai(match)
+        except MatchError:
+            return False
+        return True
+
+    with ThreadPoolExecutor(4) as pool:
+        while not match.state.is_terminal():
+            shown = view(match)
+            if shown.legal_moves:
+                for each in (match, alone):
+                    play_human(each, shown.legal_moves[0], len(shown.obs.history))
+            else:
+                assert sum(pool.map(request, range(4))) == 1
+                play_ai(alone)
+    assert match.state == alone.state

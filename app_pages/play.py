@@ -78,11 +78,17 @@ def play_clicked_move() -> None:
 
 
 def ask_hint() -> None:
-    st.session_state.hint = service.hint(st.session_state.match)
+    try:
+        st.session_state.hint = service.hint(st.session_state.match)
+    except MatchError as error:  # a late click: it is no longer the human's turn
+        st.toast(str(error))
 
 
 def deal_next_round() -> None:
-    service.next_round(st.session_state.match)
+    try:
+        service.next_round(st.session_state.match)
+    except MatchError:  # a double click: the round is already dealt
+        return
     st.session_state.hint = None
 
 
@@ -243,7 +249,10 @@ def let_ai_play(match: Match, shown: MatchView) -> None:
     history = shown.obs.history
     pause = 0.8 if not history else 1.7 if history[-1].capture else 1.0
     start_time = time.perf_counter()
-    service.play_ai(match)
+    try:
+        service.play_ai(match)
+    except MatchError:  # another run of the page has just played it
+        return
     wait_since(start_time, pause)
 
 
@@ -252,6 +261,8 @@ if match is None:
     show_opponents()
     st.stop()
 
+with match.lock:  # an earlier run of the page may still be playing the AI's move
+    pass
 shown = service.view(match)
 table_column, side_column = st.columns([4, 1], gap="medium")
 with table_column.container(key="match_table"):

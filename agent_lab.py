@@ -5,6 +5,7 @@ used during a match against a human (see `match_service.py`).
 """
 
 import random
+import threading
 import time
 from dataclasses import dataclass, field
 from itertools import count
@@ -174,6 +175,8 @@ class Duel:
     # Expected result of player 0 after each move, the start included. It is the learned value
     # function until the end of the round, then the real result.
     estimates: list[float] = field(default_factory=lambda: [0.5])
+    # Held while a card is played: an interface may ask twice at the same time.
+    lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
 
 def create_duel(
@@ -188,14 +191,21 @@ def create_duel(
     )
 
 
-def play_next(duel: Duel, value: ValueFunction) -> Move:
-    """Let the agent whose turn it is play one card."""
-    state = duel.state
-    if state.is_terminal():
-        raise ValueError("The round is over")
-    player = state.current_player
-    move, votes = think(duel.agents[player], state, duel.rngs[player])
-    state.apply(move)
-    duel.votes.append(votes)
-    duel.estimates.append(state.reward(0) if state.is_terminal() else value(state, 0))
-    return move
+def play_next(duel: Duel, value: ValueFunction, move_number: int | None = None) -> Move | None:
+    """Let the agent whose turn it is play one card.
+
+    `move_number` is the number of cards already played for the caller. If another call has
+    played since, nothing happens and the answer is None: a double click plays one card.
+    """
+    with duel.lock:
+        state = duel.state
+        if move_number is not None and move_number != len(state.history):
+            return None
+        if state.is_terminal():
+            raise ValueError("The round is over")
+        player = state.current_player
+        move, votes = think(duel.agents[player], state, duel.rngs[player])
+        state.apply(move)
+        duel.votes.append(votes)
+        duel.estimates.append(state.reward(0) if state.is_terminal() else value(state, 0))
+        return move

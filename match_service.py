@@ -4,6 +4,7 @@ The interfaces read a match through `view()`, which never contains a hidden card
 """
 
 import random
+import threading
 from dataclasses import dataclass, field
 
 from agents import (
@@ -45,6 +46,8 @@ class Match:
     totals: tuple[int, int] = (0, 0)
     # State of the AI's generator before each of its moves, to redo its search afterwards.
     ai_rng_states: dict[int, tuple] = field(default_factory=dict, repr=False)
+    # Held while the match changes: an interface may send two requests at the same time.
+    lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -167,33 +170,36 @@ def play_human(match: Match, move: Move, move_number: int) -> None:
 
     A double click sends the same number twice: the second request is refused.
     """
-    # The turn comes first: otherwise, a refused move would tell what the AI holds.
-    check_turn(match, HUMAN)
-    if move_number != len(match.state.history):
-        raise MatchError("This move was already played")
-    if move not in match.state.legal_moves():
-        raise MatchError("This move is not allowed")
-    apply_move(match, move)
+    with match.lock:
+        # The turn comes first: otherwise, a refused move would tell what the AI holds.
+        check_turn(match, HUMAN)
+        if move_number != len(match.state.history):
+            raise MatchError("This move was already played")
+        if move not in match.state.legal_moves():
+            raise MatchError("This move is not allowed")
+        apply_move(match, move)
 
 
 def play_ai(match: Match) -> Move:
-    """Let the AI play its move, and return it."""
-    check_turn(match, AI)
-    match.ai_rng_states[len(match.state.history)] = match.ai_rng.getstate()
-    move = choose_move(match.agent, match.state, match.ai_rng)
-    apply_move(match, move)
-    return move
+    """Let the AI play its move, and return it. Refused if it has already played."""
+    with match.lock:
+        check_turn(match, AI)
+        match.ai_rng_states[len(match.state.history)] = match.ai_rng.getstate()
+        move = choose_move(match.agent, match.state, match.ai_rng)
+        apply_move(match, move)
+        return move
 
 
 def next_round(match: Match) -> None:
     """Deal the next round of an unfinished match."""
-    if not match.state.is_terminal():
-        raise MatchError("The round is not over")
-    if match_winner(match.totals, match.rules) is not None:
-        raise MatchError("The match is over")
-    match.round_index += 1
-    match.state, match.ai_rng = deal_round(match.seed, match.round_index, match.rules)
-    match.ai_rng_states = {}
+    with match.lock:
+        if not match.state.is_terminal():
+            raise MatchError("The round is not over")
+        if match_winner(match.totals, match.rules) is not None:
+            raise MatchError("The match is over")
+        match.round_index += 1
+        match.state, match.ai_rng = deal_round(match.seed, match.round_index, match.rules)
+        match.ai_rng_states = {}
 
 
 def hint(match: Match, n_simulations: int = HINT_SIMULATIONS) -> Move:

@@ -2,6 +2,7 @@
 
 import random
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -102,3 +103,16 @@ def test_duel_is_the_same_round_as_play_round(names: tuple[str, str], value: Val
 def test_every_agent_has_a_name() -> None:
     for name in NAMES:
         build_agent(name, 10)
+
+
+def test_simultaneous_requests_play_one_card(value: ValueFunction) -> None:
+    """A page may ask twice at the same time: the round must be the same as with one request."""
+    duel = create_duel("ismcts", "greedy", "test:together", 60)
+    alone = create_duel("ismcts", "greedy", "test:together", 60)
+    with ThreadPoolExecutor(4) as pool:
+        for number in range(36):
+            moves = list(pool.map(lambda _: play_next(duel, value, number), range(4)))
+            assert len([move for move in moves if move is not None]) == 1
+            play_next(alone, value)
+    assert duel.state == alone.state
+    assert duel.estimates == alone.estimates

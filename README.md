@@ -237,7 +237,7 @@ python -m pytest             # fast tests
 python -m pytest -m slow     # playing strength: about 3 minutes on 8 cores
 ```
 
-The 259 fast tests check in particular:
+The 261 fast tests check in particular:
 
 - each capture rule and each scoring point, ties included;
 - 2,000 random rounds, with and without mandatory capture: 36 moves each and 40 unique cards after every move;
@@ -252,6 +252,7 @@ The 259 fast tests check in particular:
 - the Results page: its numbers, recomputed from the CSV files;
 - the replay of the Rules page: every move is legal and its texts are true;
 - the sounds: every file exists, and each ending has the right sound;
+- two requests at the same time: only one card is played;
 - the app: the five pages, a full round against each opponent, and no hidden card sent to the browser;
 - reproducibility between two processes.
 

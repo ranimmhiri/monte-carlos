@@ -49,8 +49,9 @@ def new_duel() -> None:
 
 def next_card() -> None:
     duel: Duel = st.session_state.duel
+    seen = len(duel.state.history)
     if not duel.state.is_terminal():
-        play_next(duel, learned_value())
+        play_next(duel, learned_value(), seen)
 
 
 def play_to_the_end() -> None:
@@ -74,18 +75,20 @@ def show_settings() -> None:
                      format_func=NAMES.get, key="duel_top", on_change=new_duel)
 
 
-def show_buttons(over: bool) -> None:
+def show_buttons(over: bool) -> bool:
+    """The controls. The answer tells whether the agents play automatically."""
     with st.container(horizontal=True, vertical_alignment="center"):
         with framed_buttons("duel", width="content"):
             if over:
                 st.button("New round", on_click=new_duel, key="duel_new")
             else:
                 st.button("Next card", on_click=next_card, key="duel_next")
-        st.toggle("Play automatically", key="duel_auto", disabled=over)
+        automatic = st.toggle("Play automatically", key="duel_auto", disabled=over)
         st.button("Go to the end", disabled=over,
                   on_click=play_to_the_end, key="duel_end")
         if not over:
             st.button("New round", on_click=new_duel, key="duel_new")
+    return automatic
 
 
 def show_last_move(duel: Duel) -> None:
@@ -166,6 +169,8 @@ def show_result(duel: Duel) -> None:
 if "duel" not in st.session_state:
     new_duel()
 duel: Duel = st.session_state.duel
+with duel.lock:  # an earlier run of the page may still be playing a card
+    pass
 over = duel.state.is_terminal()
 
 title, settings = st.columns([1, 1.3], gap="large", vertical_alignment="center")
@@ -178,7 +183,7 @@ with settings:
 
 buttons, simulations = st.columns([1.7, 1], gap="large", vertical_alignment="center")
 with buttons:
-    show_buttons(over)
+    automatic = show_buttons(over)
 simulations.select_slider("Simulations per move, the same for both", SIMULATIONS,
                           value=250, key="duel_simulations", on_change=new_duel)
 
@@ -198,7 +203,7 @@ with side_column:
 
 if over:
     show_result(duel)
-elif st.session_state.duel_auto:
+elif automatic:
     captured = bool(duel.state.history) and bool(duel.state.history[-1].capture)
     wait_since(start_time, 1.9 if captured else 1.3)
     next_card()
