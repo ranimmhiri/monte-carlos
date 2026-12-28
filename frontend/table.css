@@ -1,0 +1,74 @@
+/* The red table of the Chkobba Royale picture, in its gold frame. */
+.game {
+  --card: clamp(46px, 11cqw, 96px);
+  position: relative;
+  overflow: hidden;
+  padding: 30px 28px 22px;
+  border: 3px solid #fcbf4a;
+  border-radius: 8px;
+  background: #a6151c;
+  color: #fff3e6;
+  font-family: var(--st-font, sans-serif);
+  user-select: none;
+}
+/* Second gold line, inside the frame. */
+.game::before {
+  content: ""; position: absolute; inset: 7px; pointer-events: none;
+  border: 1px solid #fcbf4a99; border-radius: 4px;
+}
+:host { container-type: inline-size; }
+
+.row { display: flex; align-items: center; gap: 12px; }
+.cards { display: flex; flex: 1; flex-wrap: wrap; justify-content: center; gap: 8px; min-width: 0; }
+.mine { min-height: calc(var(--card) * 1.46); }
+.opponent { min-height: calc(var(--card) * 1.05); }
+.felt { margin: 14px 0; min-height: calc(var(--card) * 1.46 + 24px); }
+.felt .cards { min-height: calc(var(--card) * 1.46); padding: 12px 6px; border-radius: 6px; background: #7d0d13; }
+
+.side { width: 92px; flex: none; text-align: center; font-size: 13px; line-height: 1.35; }
+.side b { display: block; font-family: var(--st-heading-font, serif); font-size: 20px; font-weight: 400; line-height: 1.1; }
+.right .count { display: block; font-family: var(--st-heading-font, serif); font-size: 30px; line-height: 1; }
+.deck { position: relative; width: 44px; margin: 0 auto 6px; }
+.deck .card-back { box-shadow: 3px 3px 0 #f3e6e4, 4px 4px 0 #1a142488; }
+.deck.empty { visibility: hidden; }
+
+.card { position: relative; width: var(--card); padding: 0; border: 0; border-radius: 6px; background: none; font: inherit; }
+.card img, .ghost img { display: block; width: 100%; border-radius: 6px; }
+.card-back { width: var(--card); }
+.opponent .card-back, .opponent .card { width: calc(var(--card) * .72); }
+.card-back.flipping { position: absolute; inset: 0; width: 100%; }
+.side .card-back { width: 44px; border-width: 2px; border-radius: 4px; }
+button.card { cursor: pointer; transition: transform .16s ease; }
+button.card:hover, button.card:focus-visible, button.card.selected { transform: translateY(-10px); }
+button:focus-visible { outline: 3px solid #fcbf4a; outline-offset: 3px; }
+.card.target img, .ghost.taken img { box-shadow: 0 0 0 5px #fcbf4a; }
+.card.hinted img { outline: 4px dashed #fff3e6; outline-offset: 3px; }
+
+.felt .cards { align-items: center; }
+.result { color: #fcbf4a; font-family: var(--st-heading-font, serif); font-size: clamp(26px, 8cqw, 68px); line-height: 1.1; text-align: center; }
+.trophy { height: calc(var(--card) * 1.46); }
+
+.status { min-height: 26px; margin-top: 12px; text-align: center; font-size: 16px; font-weight: 600; }
+.options { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.options:not(:empty) { margin-top: 8px; }
+.options button {
+  padding: 7px 14px; border: 0; border-radius: 3px;
+  background: #1a1424; color: #fcbf4a; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.options button:hover, .options button:focus-visible { background: #fcbf4a; color: #1a1424; }
+
+.ghost { position: absolute; z-index: 5; pointer-events: none; }
+.burst {
+  position: absolute; left: 0; right: 0; top: 50%; z-index: 9; padding: .02em 0 0; margin-top: -.62em;
+  border: solid #fcbf4a; border-width: 4px 0; background: #141122; color: #fcbf4a; text-align: center; line-height: 1.2;
+  pointer-events: none; opacity: 0;
+  font-family: var(--st-heading-font, serif); font-size: clamp(44px, 15cqw, 120px);
+}
+
+@container (max-width: 560px) {
+  .game { padding: 24px 18px 18px; }
+  .row { gap: 4px; }
+  .side { width: 60px; font-size: 11px; }
+  .side b { font-size: 15px; }
+  .right .count { font-size: 22px; }
+}

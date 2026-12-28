@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" font-family="Georgia, 'Times New Roman', serif" fill="#fcbf4a">
+<title>Chkobba and Monte Carlo stamp</title>
+<defs>
+<path id="top" d="M77 300A223 223 0 0 1 523 300"/>
+<path id="bottom" d="M50 300A250 250 0 0 0 550 300"/>
+<filter id="worn" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="3" seed="7"/>
+<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -9 0 0 0 6.7"/>
+<feComposite in="SourceGraphic" operator="in"/>
+</filter>
+</defs>
+<g filter="url(#worn)">
+<g fill="none" stroke="#fcbf4a"><circle cx="300" cy="300" r="284" stroke-width="10"/><circle cx="300" cy="300" r="270" stroke-width="3"/><circle cx="300" cy="300" r="204" stroke-width="7"/></g>
+<text font-size="46" font-weight="bold" letter-spacing="7" text-anchor="middle"><textPath href="#top" startOffset="50%">THE CHKOBBA TABLE</textPath></text>
+<text font-size="34" font-weight="bold" letter-spacing="7" text-anchor="middle"><textPath href="#bottom" startOffset="50%">TUNISIA 2026</textPath></text>
+<g transform="translate(196 266) rotate(-20)"><rect x="-54" y="-80" width="108" height="160" rx="12" fill="#1a1424" stroke="#fcbf4a" stroke-width="5"/>
+<text x="-34" y="-44" font-size="36" font-weight="bold" text-anchor="middle">K</text><g transform="translate(0 14) scale(64)"><path d="M0-.5C.62-.02 .52 .32 .25 .32 .12 .32 .04 .25 0 .18-.04 .25-.12 .32-.25 .32-.52 .32-.62-.02 0-.5Z"/><path d="M0 .1L.15 .5H-.15Z"/></g></g>
+<g transform="translate(404 266) rotate(20)"><rect x="-54" y="-80" width="108" height="160" rx="12" fill="#1a1424" stroke="#fcbf4a" stroke-width="5"/>
+<text x="-34" y="-44" font-size="36" font-weight="bold" text-anchor="middle">J</text><g transform="translate(0 14) scale(64)"><path d="M0 .45C-.62 0-.52-.45-.24-.45-.1-.45 0-.35 0-.22 0-.35 .1-.45 .24-.45 .52-.45 .62 0 0 .45Z"/></g></g>
+<g transform="translate(300 236) rotate(0)"><rect x="-54" y="-80" width="108" height="160" rx="12" fill="#1a1424" stroke="#fcbf4a" stroke-width="5"/>
+<text x="-34" y="-44" font-size="36" font-weight="bold" text-anchor="middle">7</text><g transform="translate(0 14) scale(64)"><path d="M0-.5L.38 0 0 .5-.38 0Z"/></g></g>
+<path d="M70 352L128 340V420L70 432L92 392Z M530 352L472 340V420L530 432L508 392Z"/>
+<path d="M108 336Q300 300 492 336V416Q300 380 108 416Z" stroke="#1a1424" stroke-width="4"/>
+<path id="ribbon" d="M108 389Q300 353 492 389" fill="none"/>
+<text font-size="50" font-style="italic" font-weight="bold" text-anchor="middle" fill="#1a1424"><textPath href="#ribbon" startOffset="50%">Monte Carlo</textPath></text>
+<path transform="translate(255 446) scale(13)" d="M0-1L.24-.32 .95-.31 .38 .12 .59 .81 0 .4-.59 .81-.38 .12-.95-.31-.24-.32Z"/><path transform="translate(300 452) scale(13)" d="M0-1L.24-.32 .95-.31 .38 .12 .59 .81 0 .4-.59 .81-.38 .12-.95-.31-.24-.32Z"/><path transform="translate(345 446) scale(13)" d="M0-1L.24-.32 .95-.31 .38 .12 .59 .81 0 .4-.59 .81-.38 .12-.95-.31-.24-.32Z"/>
+</g>
+</svg>

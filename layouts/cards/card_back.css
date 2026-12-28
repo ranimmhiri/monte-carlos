@@ -1,0 +1,12 @@
+/* Back of a hidden card: the blue cards held by the 7 of diamonds in Chkobba Royale.png.
+   Set the width on the element; the height follows the card images. */
+.card-back {
+  box-sizing: border-box;
+  width: 100px;
+  aspect-ratio: 167.09 / 242.67;
+  border: 3px solid #f3e6e4;
+  border-radius: 6px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 104'%3E%3Cg fill='none' stroke='%236f7fc4' stroke-width='2'%3E%3Cpath d='M5 5H65V99H5Z'/%3E%3Cpath d='M35 13 57 52 35 91 13 52Z'/%3E%3Cpath d='M5 27 20 5M65 27 50 5M5 77 20 99M65 77 50 99'/%3E%3C/g%3E%3Cpath d='M35 32 46 52 35 72 24 52Z' fill='%236f7fc4'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat #262b5c;
+}

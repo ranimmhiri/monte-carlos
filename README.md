@@ -3,6 +3,8 @@
 </p>
 
 <p align="center">
+  <a href="#the-answer">Answer</a> ·
+  <a href="#the-app">App</a> ·
   <a href="#progress">Progress</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#rules-used">Rules</a> ·
@@ -29,9 +31,22 @@ In Chkobba, you see neither the opponent's hand nor the order of the deck. So th
 
 This is what `ISMCTSAgent` does. By default, it splits 1,000 simulations between 10 worlds.
 
+## The answer
+
+**Hidden cards cost 23 points.** Against the same opponent, the greedy agent, and on the same 400 deals, the agent that sees every card wins 84% of its rounds. The agent that has to imagine them wins 61%. The 95% interval of this cost is 18 to 28 points.
+
+| Match, 1,000 simulations per move | Won | Drawn | Lost |
+|---|---|---|---|
+| Omniscient MCTS against greedy | 336 | 28 | 36 |
+| ISMCTS against greedy | 244 | 47 | 109 |
+| ISMCTS against omniscient MCTS | 53 | 39 | 308 |
+| ISMCTS with learning against ISMCTS | 174 | 51 | 175 |
+
+Learning did not make the agent stronger, but it thinks 2.7 times faster at the same level.
+
 ## Progress
 
-The engine, all the agents and the experiments are finished. The results are analysed in the three [notebooks](notebooks). It is not possible to play against the AI yet.
+The engine, all the agents and the experiments are finished. The results are analysed in the three [notebooks](notebooks). The [app](#the-app) explains the rules, lets you play against the agents and shows how they think.
 
 | Step | Content | Status |
 |---|---|---|
@@ -44,8 +59,40 @@ The engine, all the agents and the experiments are finished. The results are ana
 | M6 | MCTS with hidden information (ISMCTS) | ✅ Done |
 | M6b | Variant with reinforcement learning | ✅ Done |
 | M7 | Experiments and figures | ✅ Done |
-| M8 | Streamlit app to play against the AI | To do |
+| M8 | Streamlit app: rules, game, agents and results | ✅ Done, not online yet |
 | M9 | Report and defence | To do |
+
+## The app
+
+**Chkobba Royale** is a Streamlit app that explains the game to someone who has never played, lets you play and shows how the agents think.
+
+```bash
+streamlit run app.py
+```
+
+It has five pages:
+
+| Page | Content |
+|---|---|
+| **Rules** | The game explained with its cards, a table to try the captures, and the end of a round to replay |
+| **Play** | A match against Random, Greedy, ISMCTS or Learned ISMCTS, with hints and explained scores |
+| **Inside the AI's mind** | One decision step by step: the worlds the agent imagines, its simulations and its votes for each move |
+| **Agent duel** | Two agents play a round card by card, all cards visible, with the votes behind each move |
+| **Results** | Interactive charts from the experiments, including the cost of hidden information |
+
+<p align="center">
+  <img src="docs/images/app_rules.png" alt="Chkobba Royale: the Rules page of the app" width="98.5%">
+</p>
+<p align="center">
+  <img src="docs/images/app_mind.png" alt="Tally sheet: ten imagined hands and the votes each one gives to every move" width="49%">
+  <img src="docs/images/app_duel.png" alt="The end of a duel: the name of the winner and its trophy" width="49%">
+</p>
+<p align="center">
+  <img src="docs/images/app_play.png" alt="The four opponents of the Play page" width="49%">
+  <img src="docs/images/app_results.png" alt="The cost of hidden cards: 23 points" width="49%">
+</p>
+
+The app has background jazz and sound effects, each with a switch in the navigation bar. Browsers only allow sound after the first click on the page.
 
 ## Installation
 
@@ -60,7 +107,7 @@ source .venv/bin/activate         # Linux and macOS
 pip install -r requirements.txt
 ```
 
-The engine and the agents only use the standard library. The dependencies are for the tests (`pytest`), the notebooks (`jupyter`, `pandas`, `matplotlib`) and the future app (`streamlit`).
+The engine and the agents only use the standard library. The dependencies are for the tests (`pytest`), the notebooks (`jupyter`, `pandas`, `matplotlib`) and the app (`streamlit`).
 
 ## Rules used
 
@@ -106,7 +153,7 @@ Capturing is mandatory by default; `Rules(forced_capture=False)` also allows pla
 | `LearnedISMCTS` | Like `ISMCTSAgent`, with short simulations and a learned estimate | No |
 | `OmniscientMCTS` | Simulates what follows while seeing all the cards, deck order included | Yes |
 
-First results, over 200 rounds with alternating first player:
+First checks, over 200 rounds with alternating first player:
 
 | Match | Won | Drawn | Lost |
 |---|---|---|---|
@@ -115,7 +162,7 @@ First results, over 200 rounds with alternating first player:
 | ISMCTS with learning (200 simulations per move) against random | 164 | 14 | 22 |
 | Omniscient MCTS (500 simulations per move) against greedy | 174 | 10 | 16 |
 
-These matches check that each agent plays better than a simple opponent. They are not enough to rank the agents, because the opponents and the numbers of simulations differ. Notebooks [02_mcts](notebooks/02_mcts.ipynb) and [03_learning](notebooks/03_learning.ipynb) make these comparisons.
+These matches check that each agent plays better than a simple opponent. They are not enough to rank the agents, because the opponents and the numbers of simulations differ. The comparisons at equal simulations are in [the answer](#the-answer) and in notebooks [02_mcts](notebooks/02_mcts.ipynb) and [03_learning](notebooks/03_learning.ipynb).
 
 To replay the first match:
 
@@ -181,7 +228,7 @@ Three principles guide the project:
 
 - **No cheating.** The agents receive an observation, never the real state. Only the omniscient agent sees all the cards, because that is its role in the comparison.
 - **Reproducible games.** The same seed gives the same round again, even in another Python process.
-- **A single source for the rules.** The agents and the experiments rely on `game.py`, and so will the app.
+- **A single source for the rules.** The agents and the experiments rely on `game.py`, and so does the app.
 
 ## Tests
 
@@ -190,7 +237,7 @@ python -m pytest             # fast tests
 python -m pytest -m slow     # playing strength: about 3 minutes on 8 cores
 ```
 
-The 163 fast tests check in particular:
+The 259 fast tests check in particular:
 
 - each capture rule and each scoring point, ties included;
 - 2,000 random rounds, with and without mandatory capture: 36 moves each and 40 unique cards after every move;
@@ -200,6 +247,12 @@ The 163 fast tests check in particular:
 - MCTS and ISMCTS against an exhaustive search: over 16 round endings, they always choose an optimal move;
 - the value function: symmetry between the players, reproducible training and accuracy on rounds never seen;
 - the experiments: Wilson intervals, separate seeds and consistent CSV rows;
+- the match service: no hidden card or seed shown during a round, even in an error;
+- the agent pages: the votes add up to the number of simulations, the move shown is the one the agent plays, and a duel is the same round as in the experiments;
+- the Results page: its numbers, recomputed from the CSV files;
+- the replay of the Rules page: every move is legal and its texts are true;
+- the sounds: every file exists, and each ending has the right sound;
+- the app: the five pages, a full round against each opponent, and no hidden card sent to the browser;
 - reproducibility between two processes.
 
 ## Repository layout
@@ -210,6 +263,17 @@ mcts.py                    Monte Carlo Tree Search (UCT)
 value.py                   learned value function
 train.py                   self-play training
 agents.py                  agents, rounds and matches
+app.py                     Streamlit app
+app_pages/                 pages of the app
+sound_component.py         jazz, sound effects and their switches
+page_layout.py             layout, colours and buttons shared by the pages
+rules_demo.py              the end of a round replayed on the Rules page
+table_component.py         game table and votes of the app
+agent_lab.py               a search in detail and duels, for the app
+results_data.py            numbers of the Results page
+frontend/                  JavaScript and CSS of the table, the votes, the sounds and the pages
+match_service.py           match between a human and an agent, for the app
+card_images.py             image file of each card
 experiments.py             experiments, played in parallel and saved as CSV
 notebooks/                 analysis of the results (three notebooks)
 tests/test_game.py         tests of the engine
@@ -217,10 +281,27 @@ tests/test_agents.py       tests of the baseline agents
 tests/test_mcts.py         tests of MCTS and of the agents that use it
 tests/test_value.py        tests of the value function and its training
 tests/test_experiments.py  tests of the experiment runner
+tests/test_match_service.py  tests of the match service
+tests/test_card_images.py  tests of the card images
+tests/test_agent_lab.py    tests of the searches in detail and the duels
+tests/test_results_data.py tests of the numbers of the Results page
+tests/test_rules_demo.py   tests of the replay of the Rules page
+tests/test_sounds.py       tests of the sounds
+tests/test_app.py          tests of the app
 tests/test_smoke.py        installation check
+layouts/cards/             card images and card back for the app
+layouts/items/             other images for the app
+layouts/sounds/            music and sound effects of the app
+static/                    images and sounds copied here when the app starts
 models/                    learned weights
 results/                   raw results (CSV)
 docs/images/               illustrations of this README
 pytest.ini                 test configuration
 requirements.txt           dependencies
 ```
+
+## Credits
+
+The cards in `layouts/cards/` come from [Vector Playing Cards](https://github.com/notpeter/Vector-Playing-Cards), with original artwork by Byron Knoll, released into the public domain. Details are in [SOURCE.md](layouts/cards/SOURCE.md).
+
+The music and the sound effects come from Pixabay. Their authors are listed in [SOURCES.md](layouts/sounds/SOURCES.md).

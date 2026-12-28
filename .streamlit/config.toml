@@ -1,0 +1,27 @@
+[server]
+enableStaticServing = true  # card images, see table_component.py
+
+[browser]
+gatherUsageStats = false
+
+# Every colour is measured in layouts/items/Chkobba Royale.png: the plum of the night, the red
+# of the cape, the gold of the frame and the parchment of the ribbon.
+[theme]
+base = "dark"
+primaryColor = "#fcbf4a"
+backgroundColor = "#1a1424"
+secondaryBackgroundColor = "#2b2140"
+textColor = "#fbe9dc"
+linkColor = "#fcbf4a"
+yellowColor = "#fcbf4a"
+yellowTextColor = "#fcbf4a"
+borderColor = "#54446a"
+# Lalezar is a poster typeface with Latin and Arabic letters. It has a single weight.
+font = "Cairo:https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap"
+headingFont = "Lalezar:https://fonts.googleapis.com/css2?family=Lalezar&display=swap"
+headingFontSizes = ["3.4rem", "2.2rem", "1.6rem"]
+headingFontWeights = [400, 400, 400]
+baseRadius = "6px"
+paddingTop = "1.5rem"
+paddingBottom = "4rem"
+chartCategoricalColors = ["#6f8fee", "#e5484d", "#cd9115"]

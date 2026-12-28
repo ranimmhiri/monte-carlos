@@ -1,0 +1,226 @@
+/* Framed buttons, hero, score sheets, opponents. Selectors use our own keys and classes only. */
+
+/* --- Buttons: the frame of the banner, gold line outside, thin gold line inside --- */
+[class*="st-key-framed"] :is(button, a) {
+  position: relative;
+  min-height: 3.4rem;
+  padding: .3rem 2.5rem;
+  border: 2px solid #fcbf4a;
+  border-radius: 6px;
+  background: #a6151c;
+  box-shadow: inset 0 0 0 3px #a6151c, inset 0 0 0 4px #fcbf4a99, 0 4px 0 #0c0912;
+  color: #fff3e6;
+  text-align: center;
+  text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+}
+[class*="st-key-framed"] :is(button, a) * {
+  color: inherit;
+  font-family: Lalezar, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: normal;
+}
+[class*="st-key-framed"] a { display: flex; justify-content: center; align-items: center; }
+/* The two red diamonds of the banner, in gold. */
+[class*="st-key-framed"] :is(button, a)::before,
+[class*="st-key-framed"] :is(button, a)::after {
+  content: ""; position: absolute; top: 50%; width: 9px; height: 13px; margin-top: -6.5px;
+  background: #fcbf4a; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+[class*="st-key-framed"] :is(button, a)::before { left: 15px; }
+[class*="st-key-framed"] :is(button, a)::after { right: 15px; }
+[class*="st-key-framed_quiet"] :is(button, a) {
+  background: #1a1424;
+  box-shadow: inset 0 0 0 3px #1a1424, inset 0 0 0 4px #fcbf4a66, 0 4px 0 #0c0912;
+  color: #fcbf4a;
+}
+[class*="st-key-framed"] :is(button, a):is(:hover, :focus-visible):not(:disabled) {
+  background: #fcbf4a; color: #1a1424; transform: translateY(-2px);
+  box-shadow: inset 0 0 0 3px #fcbf4a, inset 0 0 0 4px #1a142499, 0 6px 0 #0c0912;
+}
+[class*="st-key-framed"] :is(button, a):is(:hover, :focus-visible):not(:disabled)::before,
+[class*="st-key-framed"] :is(button, a):is(:hover, :focus-visible):not(:disabled)::after {
+  background: #a6151c;
+}
+[class*="st-key-framed"] :is(button, a):active:not(:disabled) { transform: translateY(3px); }
+[class*="st-key-framed"] :is(button, a):focus-visible { outline: 3px solid #fff3e6; outline-offset: 3px; }
+[class*="st-key-framed"] button:disabled { opacity: .4; }
+
+/* --- Hero: the picture melts into the page, which has the colour of its night --- */
+.st-key-hero_image img {
+  -webkit-mask: linear-gradient(90deg, #0000, #000 16%, #000 88%, #0000), linear-gradient(#0000, #000 9%, #000 90%, #0000);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #0000, #000 16%, #000 88%, #0000), linear-gradient(#0000, #000 9%, #000 90%, #0000);
+  mask-composite: intersect;
+}
+
+/* --- Pictures of the rules --- */
+.royale { font-family: Cairo, sans-serif; color: #fbe9dc; line-height: 1.55; }
+.royale img, .royale .card-back { display: block; width: 100%; border-radius: 5px; }
+.royale h3, .royale h4 { margin: 0; padding: 0; font-family: Lalezar, sans-serif; font-weight: 400; line-height: 1.15; }
+.royale p { margin: 0; }
+
+.values { display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px; text-align: center; }
+.values b { display: block; margin-top: 4px; color: #fcbf4a; font-family: Lalezar, sans-serif; font-size: 1.7rem; font-weight: 400; line-height: 1.1; }
+
+.royale.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; margin: 0; padding: 0; list-style: none; }
+.royale.steps li { margin: 0; padding: 14px 0 0; border-top: 3px solid #fcbf4a; }
+.steps h3 { color: #fcbf4a; font-size: 1.5rem; }
+.steps p { margin-top: 4px; font-size: .97rem; }
+.fan { display: flex; height: 92px; margin-bottom: 14px; padding-top: 6px; }
+.fan > * { flex: none; width: 54px !important; margin-right: -20px; }
+.fan > :nth-child(1) { transform: rotate(-7deg); }
+.fan > :nth-child(3) { transform: rotate(7deg); }
+
+/* --- Score sheet: the parchment ribbon of the banner, unrolled --- */
+.sheet { background: #f9dbc7; color: #2a1420; border-radius: 6px; overflow: hidden; }
+.point { display: grid; grid-template-columns: 190px 1fr 74px; gap: 26px; align-items: center; padding: 24px 26px; }
+.point + .point { border-top: 2px dashed #c98f74; }
+.point h3 { color: #8e1018; font-size: 1.75rem; }
+.point p + p { margin-top: 8px; }
+.point .goal { font-weight: 700; }
+.coin {
+  display: grid; place-content: center; width: 74px; height: 74px; border-radius: 50%;
+  border: 3px solid #2a1420; background: #fcbf4a; color: #2a1420; text-align: center;
+  font-family: Lalezar, sans-serif; font-size: 2rem; line-height: .8;
+}
+.coin small { display: block; margin-top: 6px; font-family: Cairo, sans-serif; font-size: .72rem; font-weight: 700; line-height: 1; }
+.pips { display: grid; gap: 4px; }
+.pips i { aspect-ratio: 5 / 7; border-radius: 2px; background: #e5bda6; }
+.pips i.won { background: #1c1e38; }
+.pips.forty { grid-template-columns: repeat(10, 1fr); }
+.pips.ten { grid-template-columns: repeat(5, 1fr); gap: 6px 10px; }
+.pips.ten i { border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.pips.ten i.won { background: #c51f28; }
+.four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.four + .four { width: 62%; margin-top: 7px; opacity: .75; }
+.sum { display: flex; align-items: center; gap: 7px; font-family: Lalezar, sans-serif; font-size: 1.5rem; }
+.sum img { width: 46px; }
+
+/* The haya is the hero of the picture, and of the sheet. */
+.point.haya { background: #a6151c; color: #fff3e6; border: 0; }
+.point.haya h3 { color: #fcbf4a; font-size: 2.3rem; }
+.point.haya img { width: 140px; margin: 0 auto; transform: rotate(-5deg); box-shadow: 0 0 0 4px #fcbf4a; }
+.point.haya + .point { border-top: 0; }
+
+/* --- Play page: opponents, scoreboard and end of a match --- */
+.portrait { display: flex; justify-content: center; align-items: center; height: 158px; padding-top: 6px; border-radius: 6px; background: #a6151c; box-shadow: inset 0 0 0 6px #a6151c, inset 0 0 0 7px #fcbf4a99; }
+.portrait > * { flex: none; width: 66px !important; margin: 0 -13px; transition: transform .25s ease; }
+.portrait.random > :nth-child(1) { transform: translateY(10px) rotate(-24deg); }
+.portrait.random > :nth-child(2) { transform: translateY(-9px) rotate(13deg); }
+.portrait.random > :nth-child(3) { transform: translateY(12px) rotate(38deg); }
+.portrait.greedy > * { width: 84px !important; transform: rotate(-5deg); box-shadow: 0 0 0 4px #fcbf4a; }
+:is(.portrait.ismcts, .portrait.omniscient) > :nth-child(1) { transform: translateY(5px) rotate(-14deg); }
+:is(.portrait.ismcts, .portrait.omniscient) > :nth-child(3) { transform: translateY(5px) rotate(14deg); }
+.portrait.learned > * { width: 58px !important; margin: 0 -9px; }
+.portrait.learned > :nth-child(1) { transform: translateY(21px); }
+.portrait.learned > :nth-child(2) { transform: translateY(7px); }
+.portrait.learned > :nth-child(3) { transform: translateY(-7px); }
+.portrait.learned > :nth-child(4) { transform: translateY(-21px); }
+/* Each hand moves the way its owner plays. */
+.portrait.random:hover > :nth-child(odd) { transform: translateY(-8px) rotate(65deg); }
+.portrait.random:hover > :nth-child(2) { transform: translateY(8px) rotate(-40deg); }
+.portrait.greedy:hover > * { transform: scale(1.12); }
+:is(.portrait.ismcts, .portrait.omniscient):hover > :nth-child(1) { transform: translate(-16px, 5px) rotate(-22deg); }
+:is(.portrait.ismcts, .portrait.omniscient):hover > :nth-child(3) { transform: translate(16px, 5px) rotate(22deg); }
+.portrait.learned:hover > * { transform: translateY(-21px); }
+.portrait.small { height: 104px; }
+.portrait.small > * { zoom: .62; }
+.opponent h3 { margin-top: 14px; color: #fcbf4a; font-size: 1.7rem; }
+.opponent p { margin-top: 6px; }
+
+.board { padding: 6px 18px; border-radius: 6px; background: #f9dbc7; color: #2a1420; }
+.board > div { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 12px 0; }
+.board > div + div { border-top: 2px dashed #c98f74; }
+.board h4 { font-size: 1.15rem; }
+.board b { font-family: Lalezar, sans-serif; font-size: 2.6rem; font-weight: 400; line-height: 1; }
+.marks { grid-column: 1 / -1; display: flex; gap: 3px; margin-top: 6px; }
+.marks i { flex: 1; height: 14px; background: #e0b39b; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.marks i.won { background: #c51f28; }
+
+.verdict {
+  padding: .25em 16px .15em; border: solid #fcbf4a; border-width: 4px 0; background: #141122; color: #fcbf4a;
+  text-align: center; font-family: Lalezar, sans-serif; font-size: clamp(2rem, 5vw, 3.6rem); line-height: 1.2;
+  animation: unroll .7s ease-out both;
+}
+/* The finale covers the empty table, once the last capture has been seen. */
+.st-key-match_table { position: relative; }
+.st-key-finale { position: absolute; inset: 0; z-index: 10; animation: unroll .8s 1.5s ease-out both; }
+.st-key-finale > div, .st-key-finale > div > div { height: 100%; }
+.finale {
+  box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 24px;
+  height: 100%; padding: 28px 34px; border: 3px solid #fcbf4a; border-radius: 8px;
+  background: #141122; box-shadow: inset 0 0 0 5px #141122, inset 0 0 0 6px #fcbf4a99;
+}
+.finale h2 { margin: 0; padding: 0; color: #fbe9dc; font-family: Lalezar, sans-serif; font-size: clamp(2rem, 3.6vw, 3.1rem); font-weight: 400; line-height: 1.1; }
+.finale h2 em { display: block; color: #fcbf4a; font-style: normal; }
+.finale p { margin-top: 12px; font-size: 1.1rem; }
+.finale .total { font-weight: 700; color: #fcbf4a; }
+
+/* --- Inside the AI's mind --- */
+.funnel { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 !important; padding: 0 !important; border-radius: 6px; overflow: hidden; background: #f9dbc7; color: #2a1420; list-style: none; }
+.funnel li { position: relative; margin: 0 !important; padding: 20px 20px 18px 44px !important; }
+.funnel li:first-child { padding-left: 24px !important; }
+.funnel b { display: block; font-family: Lalezar, sans-serif; font-size: 2.7rem; font-weight: 400; line-height: 1; }
+.funnel li:last-child { background: #fcbf4a; }
+/* Each step points to the next one. */
+.funnel li:not(:last-child)::after { content: ""; position: absolute; z-index: 1; top: 50%; right: -22px; width: 44px; height: 44px; margin-top: -22px; background: #a6151c; clip-path: polygon(30% 15%, 80% 50%, 30% 85%); }
+.decision { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; padding: 16px 22px; border: 3px solid #fcbf4a; border-radius: 8px; background: #a6151c; }
+.decision img { width: 62px; }
+.decision span { margin: 0 6px; font-family: Lalezar, sans-serif; font-size: 1.5rem; }
+
+/* --- Agent duel --- */
+.versus { color: #fcbf4a; font-family: Lalezar, sans-serif; font-size: 2.6rem; line-height: 1; text-align: center; }
+.balance > div { display: flex; justify-content: space-between; gap: 12px; }
+.balance b { font-family: Lalezar, sans-serif; font-size: 1.5rem; font-weight: 400; line-height: 1; }
+.balance i { display: block; height: 16px; margin-top: 6px; border-radius: 3px; background: linear-gradient(90deg, #6f8fee var(--share), #1a1424 var(--share), #1a1424 calc(var(--share) + 3px), #54446a calc(var(--share) + 3px)); }
+
+/* --- Results --- */
+.cost { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; text-align: center; }
+.cost b { display: block; margin-top: 14px; color: #fcbf4a; font-family: Lalezar, sans-serif; font-size: 4.4rem; font-weight: 400; line-height: 1; }
+.cost h4 { font-size: 1.5rem; }
+
+@keyframes unroll { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } }
+
+/* --- Score sheet of two players --- */
+.scores { width: 100%; border-collapse: collapse; background: #f9dbc7; color: #2a1420; border-radius: 6px; overflow: hidden; }
+.scores :is(th, td) { padding: 9px 14px; border: 0; border-top: 1px solid #dcae95; text-align: center; }
+.scores thead th { border-top: 0; background: #1c1e38; color: #fcbf4a; font-family: Lalezar, sans-serif; font-size: 1.25rem; font-weight: 400; }
+.scores tbody th { text-align: left; font-weight: 700; }
+.scores small { display: block; color: #7a4a3e; font-size: .82rem; font-weight: 400; white-space: normal; }
+.scores td.won { background: #fcbf4a; font-weight: 700; }
+.scores tfoot :is(th, td) { border-top: 3px solid #2a1420; font-family: Lalezar, sans-serif; font-size: 1.6rem; font-weight: 400; }
+.scores tfoot th { text-align: left; }
+
+@media (max-width: 1000px) {
+  .st-key-finale { position: static; }
+  .finale { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .finale img { max-width: 340px; }
+}
+@media (max-width: 900px) {
+  .values { grid-template-columns: repeat(5, 1fr); }
+  .royale.steps { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .funnel { grid-template-columns: 1fr; }
+  .funnel li, .funnel li:first-child { display: flex; align-items: center; gap: 14px; padding: 14px 20px !important; }
+  .funnel b { min-width: 92px; font-size: 2.2rem; }
+  .funnel li:not(:last-child)::after { display: none; }
+  .funnel li + li { border-top: 2px dashed #c98f74; }
+  .cost { gap: 14px; }
+  .cost b { font-size: 3.2rem; }
+  .royale.steps { grid-template-columns: 1fr; }
+  .point { grid-template-columns: 1fr 64px; gap: 16px; padding: 20px 18px; }
+  .point .picture { grid-column: 1 / -1; max-width: 220px; }
+  .point.haya .picture { max-width: none; }
+  .coin { width: 64px; height: 64px; align-self: start; }
+  .coin small { font-size: .6rem; }
+  .scores :is(th, td) { padding: 8px; white-space: nowrap; }
+  .scores tfoot :is(th, td) { font-size: 1.3rem; }
+}
+@media (prefers-reduced-motion: reduce) { .verdict, .st-key-finale { animation: none; } .portrait > * { transition: none; } [class*="st-key-framed"] :is(button, a) { transition: none; } }
+
+/* --- Sound switches, in the navigation bar. `right` is set by sound.js --- */
+.st-key-sound { position: fixed; top: 14px; right: 9rem; z-index: 999991; width: auto; }

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 26 184 210" role="img">
+<title>A golden trophy</title>
+<style>
+.shine{animation:shine 2.4s ease-in-out infinite alternate}
+@keyframes shine{from{transform:translateY(3px)}to{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<g class="shine">
+<path d="M88 100H54c0 42 20 58 48 60M172 100h34c0 42-20 58-48 60" fill="none" stroke="#d99a2b" stroke-width="11" stroke-linecap="round"/>
+<path d="M78 84h104c0 58-14 92-52 98-38-6-52-40-52-98z" fill="#fcbf4a"/>
+<path d="M158 84h24c0 58-14 92-52 98 20-14 28-50 28-98z" fill="#d99a2b"/>
+<path d="M130 104l17 23-17 23-17-23z" fill="#c51f28"/>
+<path d="M120 180h20v22h-20z" fill="#d99a2b"/>
+<path d="M98 74 88 34l24 16 18-28 18 28 24-16-10 40z" fill="#fcbf4a" stroke="#141122" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="130" cy="58" r="5" fill="#c51f28"/>
+</g>
+<path d="M92 200h76v14H92zM80 214h100v18H80z" fill="#823a2d"/>
+</svg>

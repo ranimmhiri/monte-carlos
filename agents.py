@@ -4,7 +4,14 @@ import random
 from abc import ABC, abstractmethod
 
 from game import Card, ChkobbaState, Move, Obs, Rules, match_winner
-from mcts import Evaluate, determinized_search, most_visited_move, search
+from mcts import (
+    Evaluate,
+    Node,
+    determinized_search,
+    most_visited_move,
+    search,
+    search_worlds,
+)
 from value import ValueFunction
 
 HAYA = Card(7, "D")
@@ -62,10 +69,19 @@ class ISMCTSAgent(Agent):
     def choose(self, obs: Obs, legal_moves: list[Move], rng: random.Random) -> Move:
         if len(legal_moves) == 1:
             return legal_moves[0]
-        root = determinized_search(
+        return most_visited_move(self.search(obs, rng), rng)
+
+    def search(self, obs: Obs, rng: random.Random) -> Node:
+        """Run the simulations and return the merged root: the visits of each move."""
+        return determinized_search(
             obs, self.n_simulations, self.n_worlds, self.c, rng, self.evaluate, self.rollout_moves
         )
-        return most_visited_move(root, rng)
+
+    def search_worlds(self, obs: Obs, rng: random.Random) -> list[tuple[ChkobbaState, Node]]:
+        """Same as `search`, before merging: each world with the root of its tree."""
+        return search_worlds(
+            obs, self.n_simulations, self.n_worlds, self.c, rng, self.evaluate, self.rollout_moves
+        )
 
 
 class LearnedISMCTS(ISMCTSAgent):
@@ -104,7 +120,11 @@ class OmniscientMCTS:
     ) -> Move:
         if len(legal_moves) == 1:
             return legal_moves[0]
-        return most_visited_move(search(state, self.n_simulations, self.c, rng), rng)
+        return most_visited_move(self.search(state, rng), rng)
+
+    def search(self, state: ChkobbaState, rng: random.Random) -> Node:
+        """Run the simulations on the real cards and return the root: the visits of each move."""
+        return search(state, self.n_simulations, self.c, rng)
 
 
 Player = Agent | OmniscientMCTS

@@ -1,0 +1,18 @@
+/* Two small switches, in the colours of the framed buttons. */
+.switches { display: flex; gap: 14px; }
+button {
+  display: flex; align-items: center; gap: 7px; height: 32px; padding: 0; border: 0; background: none;
+  color: #fbe9dc; font: 14px var(--st-font, sans-serif); cursor: pointer;
+}
+button:focus-visible { outline: 2px solid #fcbf4a; outline-offset: 3px; border-radius: 4px; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+i { position: relative; width: 34px; height: 18px; border-radius: 9px; background: #54446a; transition: background .15s ease; }
+i::after {
+  content: ""; position: absolute; top: 3px; left: 4px; width: 9px; height: 12px;
+  background: #fbe9dc; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); transition: transform .15s ease;
+}
+button[aria-checked="true"] svg { color: #fcbf4a; }
+button[aria-checked="true"] i { background: #a6151c; box-shadow: 0 0 0 1.5px #fcbf4a; }
+button[aria-checked="true"] i::after { background: #fcbf4a; transform: translateX(17px); }
+@media (max-width: 900px) { span { display: none; } .switches { gap: 10px; } button { gap: 5px; } }
+@media (prefers-reduced-motion: reduce) { i, i::after { transition: none; } }

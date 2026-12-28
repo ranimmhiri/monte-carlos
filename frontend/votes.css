@@ -1,0 +1,39 @@
+/* The tally sheet of a search: one line per imagined world, one column per move. */
+:host { container-type: inline-size; }
+.search { color: #fbe9dc; font-family: var(--st-font, sans-serif); font-size: 15px; }
+
+.head { display: flex; align-items: center; justify-content: space-between; min-height: 34px; color: #bdaec4; }
+.head button {
+  flex: none; padding: 3px 12px; border: 1px solid #fcbf4a; border-radius: 3px; background: none;
+  color: #fcbf4a; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.head button:hover, .head button:focus-visible { background: #fcbf4a; color: #1a1424; }
+
+.scroll { overflow-x: auto; }
+.sheet { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.sheet th { padding: 6px 10px 8px; text-align: left; font-weight: 600; line-height: 1.3; vertical-align: bottom; }
+.sheet td { padding: 4px 10px; border-top: 1px solid #54446a; }
+.sheet .hand { width: 122px; padding-left: 0; white-space: nowrap; }
+.sheet .hand img { width: 30px; margin-right: 4px; border: 1px solid #54446a; border-radius: 3px; vertical-align: middle; }
+.world td > * { opacity: .08; transition: opacity .4s ease; }
+.world.on td > * { opacity: 1; }
+.cell { display: flex; align-items: center; gap: 8px; color: #bdaec4; }
+.cell i { flex: 1; height: 8px; }
+.cell i::before { content: ""; display: block; width: var(--part); height: 100%; background: #5f4f78; }
+.cell.best { color: #fbe9dc; font-weight: 700; }
+.cell.best i::before { background: #fcbf4a; }
+.cell span { width: 2.2em; text-align: right; }
+.total td { padding: 10px; border-top: 3px solid #fbe9dc; line-height: 1.25; vertical-align: top; }
+.total td:first-child { padding-left: 0; font-weight: 700; }
+.total b { display: block; font-family: var(--st-heading-font, serif); font-size: 34px; font-weight: 400; line-height: 1; }
+.total small { font-size: 13px; }
+.total .chosen { background: #fcbf4a; color: #1a1424; }
+
+.vote { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 6px 0; }
+.vote .track { grid-column: 1 / -1; height: 10px; background: #2b2140; }
+.vote .fill { width: 0; height: 100%; background: #7d6a99; transition: width .6s ease; }
+.vote .count { font-variant-numeric: tabular-nums; font-size: 14px; }
+.vote.played .label { font-weight: 700; }
+.vote.played .fill { background: #fcbf4a; }
+
+@media (prefers-reduced-motion: reduce) { .world td > *, .fill { transition: none; } }

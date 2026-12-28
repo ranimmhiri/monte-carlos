@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img">
+<title>The 7 of diamonds, sad, with its crown slipping off</title>
+<style>
+.slip{animation:slip 2.6s ease-in-out infinite alternate;transform-origin:236px 78px}
+.left{animation:left 2.6s ease-in-out infinite alternate;transform-origin:200px 240px}
+.right{animation:right 2.6s ease-in-out infinite alternate;transform-origin:200px 240px}
+@keyframes slip{from{transform:rotate(17deg)}to{transform:rotate(29deg) translate(3px,2px)}}
+@keyframes left{from{transform:rotate(-20deg)}to{transform:rotate(-34deg)}}
+@keyframes right{from{transform:rotate(20deg)}to{transform:rotate(34deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<ellipse cx="200" cy="238" rx="120" ry="8" fill="#0c0912"/>
+<g fill="#262b5c" stroke="#f3e6e4" stroke-width="5">
+<g class="left"><rect x="150" y="86" width="100" height="146" rx="9"/><path d="M200 104l32 55-32 55-32-55z" fill="none" stroke="#6f7fc4" stroke-width="2"/></g>
+<g class="right"><rect x="150" y="86" width="100" height="146" rx="9"/><path d="M200 104l32 55-32 55-32-55z" fill="none" stroke="#6f7fc4" stroke-width="2"/></g>
+</g>
+<rect x="146" y="78" width="108" height="158" rx="10" fill="#fbe9dc" stroke="#141122" stroke-width="3"/>
+<path d="M157 92h17l-9 22" fill="none" stroke="#c51f28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M165 122l7 10-7 10-7-10z" fill="#c51f28"/>
+<path d="M168 152l21-8M232 152l-21-8" stroke="#2a1420" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="181" cy="166" rx="7" ry="9" fill="#2a1420"/><ellipse cx="219" cy="166" rx="7" ry="9" fill="#2a1420"/>
+<circle cx="183" cy="163" r="2.5" fill="#fff"/><circle cx="221" cy="163" r="2.5" fill="#fff"/>
+<path d="M184 201q16-15 32 0" fill="none" stroke="#2a1420" stroke-width="5" stroke-linecap="round"/>
+<path class="slip" d="M176 80l-9-42 25 17 17-29 17 29 25-17-9 42z" fill="#fcbf4a" stroke="#141122" stroke-width="3" stroke-linejoin="round"/>
+</svg>

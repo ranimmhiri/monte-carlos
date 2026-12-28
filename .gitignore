@@ -225,3 +225,7 @@ __marimo__/
 
 CLAUDE.md
 PLAN.md
+# Card images copied from layouts/cards when the app starts
+static/cards/
+# Sounds copied from layouts/sounds when the app starts
+static/sounds/

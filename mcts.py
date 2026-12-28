@@ -119,6 +119,29 @@ def merge_roots(roots: list[Node]) -> Node:
     return merged
 
 
+def search_worlds(
+    obs: Obs,
+    n_simulations: int,
+    n_worlds: int,
+    c: float,
+    rng: random.Random,
+    evaluate: Evaluate | None = None,
+    rollout_moves: int = 0,
+) -> list[tuple[ChkobbaState, Node]]:
+    """Search in `n_worlds` randomly sampled worlds: return each world and the root of its tree.
+
+    `n_simulations` is the total: it is split between the worlds as evenly as possible.
+    """
+    n_worlds = min(n_worlds, n_simulations)
+    per_world, remainder = divmod(n_simulations, n_worlds)
+    searched = []
+    for i in range(n_worlds):
+        budget = per_world + 1 if i < remainder else per_world
+        world = determinize(obs, rng)
+        searched.append((world, search(world, budget, c, rng, evaluate, rollout_moves)))
+    return searched
+
+
 def determinized_search(
     obs: Obs,
     n_simulations: int,
@@ -128,18 +151,9 @@ def determinized_search(
     evaluate: Evaluate | None = None,
     rollout_moves: int = 0,
 ) -> Node:
-    """Search in `n_worlds` randomly sampled worlds, with one independent tree per world.
-
-    `n_simulations` is the total: it is split between the worlds as evenly as possible.
-    """
-    n_worlds = min(n_worlds, n_simulations)
-    per_world, remainder = divmod(n_simulations, n_worlds)
-    roots = []
-    for i in range(n_worlds):
-        budget = per_world + 1 if i < remainder else per_world
-        world = determinize(obs, rng)
-        roots.append(search(world, budget, c, rng, evaluate, rollout_moves))
-    return merge_roots(roots)
+    """Search in several worlds (see `search_worlds`) and merge the roots of the trees."""
+    worlds = search_worlds(obs, n_simulations, n_worlds, c, rng, evaluate, rollout_moves)
+    return merge_roots([root for _, root in worlds])
 
 
 def most_visited_move(root: Node, rng: random.Random) -> Move:
