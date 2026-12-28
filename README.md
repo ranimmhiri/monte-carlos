@@ -19,7 +19,11 @@ This project builds an agent that plays **Chkobba**, the Tunisian card game, wit
 
 > **What does hidden information cost?** In other words, how much better does an agent that sees all the cards play than an agent that has to guess them?
 
-*University project, December 2026.*
+*University project by **Ranim Mhiri** and **Adam Fatnassi**, December 2026.*
+
+**▶ Try the app online: [chkobba-royale.streamlit.app](https://chkobba-royale.streamlit.app/)**
+
+Nothing to install and no account needed. If the app is asleep, click the button to wake it up and wait a moment.
 
 ## The idea
 
@@ -59,12 +63,12 @@ The engine, all the agents and the experiments are finished. The results are ana
 | M6 | MCTS with hidden information (ISMCTS) | ✅ Done |
 | M6b | Variant with reinforcement learning | ✅ Done |
 | M7 | Experiments and figures | ✅ Done |
-| M8 | Streamlit app: rules, game, agents and results | ✅ Done, not online yet |
+| M8 | Streamlit app: rules, game, agents and results | ✅ Done, [online](https://chkobba-royale.streamlit.app/) |
 | M9 | Report and defence | To do |
 
 ## The app
 
-**Chkobba Royale** is a Streamlit app that explains the game to someone who has never played, lets you play and shows how the agents think.
+**Chkobba Royale** is a Streamlit app that explains the game to someone who has never played, lets you play and shows how the agents think. It is online at [chkobba-royale.streamlit.app](https://chkobba-royale.streamlit.app/). To run it on your computer:
 
 ```bash
 streamlit run app.py
