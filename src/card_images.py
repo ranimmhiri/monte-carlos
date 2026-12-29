@@ -4,7 +4,7 @@ from pathlib import Path
 
 from game import Card
 
-CARDS_DIR = Path(__file__).resolve().parent / "layouts" / "cards"
+CARDS_DIR = Path(__file__).resolve().parent.parent / "layouts" / "cards"
 # The suit codes come from the French names: carreau, coeur, pique, trèfle.
 SUIT_NAMES = {"D": "diamonds", "C": "hearts", "P": "spades", "T": "clubs"}
 

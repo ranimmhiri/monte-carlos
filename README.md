@@ -168,7 +168,7 @@ First checks, over 200 rounds with alternating first player:
 
 These matches check that each agent plays better than a simple opponent. They are not enough to rank the agents, because the opponents and the numbers of simulations differ. The comparisons at equal simulations are in [the answer](#the-answer) and in notebooks [02_mcts](notebooks/02_mcts.ipynb) and [03_learning](notebooks/03_learning.ipynb).
 
-To replay the first match:
+To replay the first match, start Python in the `src` folder and run:
 
 ```python
 from agents import GreedyAgent, RandomAgent, play_round
@@ -186,7 +186,7 @@ The seeds are fixed, so this program always gives the same numbers. The three ot
 
 ## The MCTS search
 
-Before each move, the agent repeats four steps, implemented in [`mcts.py`](mcts.py):
+Before each move, the agent repeats four steps, implemented in [`mcts.py`](src/mcts.py):
 
 1. **Selection.** Go down the tree of moves already explored, following the most promising one.
 2. **Expansion.** Add to the tree a move that has never been tried.
@@ -212,12 +212,12 @@ When cards are hidden, the search runs separately in each imagined world. The vi
 The learned weights are in [`models/value.json`](models/value.json). To redo the training, in less than a minute:
 
 ```bash
-python train.py
+python src/train.py
 ```
 
 ## How the engine works
 
-All the rules are in [`game.py`](game.py).
+All the rules are in [`game.py`](src/game.py).
 
 | Element | Role |
 |---|---|
@@ -263,23 +263,24 @@ The 261 fast tests check in particular:
 ## Repository layout
 
 ```
-game.py                    rules, state, scoring, hidden information
-mcts.py                    Monte Carlo Tree Search (UCT)
-value.py                   learned value function
-train.py                   self-play training
-agents.py                  agents, rounds and matches
-app.py                     Streamlit app
-app_pages/                 pages of the app
-sound_component.py         jazz, sound effects and their switches
-page_layout.py             layout, colours and buttons shared by the pages
-rules_demo.py              the end of a round replayed on the Rules page
-table_component.py         game table and votes of the app
-agent_lab.py               a search in detail and duels, for the app
-results_data.py            numbers of the Results page
+app.py                     starts the Streamlit app
+src/                       the Python code of the game, the agents and the app:
+  game.py                  rules, state, scoring, hidden information
+  mcts.py                  Monte Carlo Tree Search (UCT)
+  value.py                 learned value function
+  train.py                 self-play training
+  agents.py                agents, rounds and matches
+  app_pages/               pages of the app
+  sound_component.py       jazz, sound effects and their switches
+  page_layout.py           layout, colours and buttons shared by the pages
+  rules_demo.py            the end of a round replayed on the Rules page
+  table_component.py       game table and votes of the app
+  agent_lab.py             a search in detail and duels, for the app
+  results_data.py          numbers of the Results page
+  match_service.py         match between a human and an agent, for the app
+  card_images.py           image file of each card
+  experiments.py           experiments, played in parallel and saved as CSV
 frontend/                  JavaScript and CSS of the table, the votes, the sounds and the pages
-match_service.py           match between a human and an agent, for the app
-card_images.py             image file of each card
-experiments.py             experiments, played in parallel and saved as CSV
 notebooks/                 analysis of the results (three notebooks)
 tests/test_game.py         tests of the engine
 tests/test_agents.py       tests of the baseline agents

@@ -171,7 +171,7 @@ def test_results_do_not_depend_on_hash_seed(script: str) -> None:
     outputs = [
         subprocess.run(
             [sys.executable, "-c", script],
-            cwd=ROOT,
+            cwd=ROOT / "src",
             env={**os.environ, "PYTHONHASHSEED": hash_seed},
             capture_output=True,
             text=True,

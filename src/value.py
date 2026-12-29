@@ -6,7 +6,7 @@ from pathlib import Path
 
 from game import Card, ChkobbaState
 
-MODEL_PATH = Path(__file__).resolve().parent / "models" / "value.json"
+MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "value.json"
 HAYA = Card(7, "D")
 N_PLAYED_CARDS = 36
 

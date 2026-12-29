@@ -19,16 +19,16 @@ from table_component import (
     score_html,
 )
 
-BANNER = Path(__file__).resolve().parent.parent / "layouts" / "items" / "Chkobba Royale.png"
+BANNER = Path(__file__).resolve().parent.parent.parent / "layouts" / "items" / "Chkobba Royale.png"
 TABLE_KEY = "rules_table"
 FIRST_TABLE = [Card(2, "D"), Card(3, "C"), Card(5, "P"), Card(7, "T")]
 FIRST_HAND = [Card(5, "D"), Card(9, "C"), Card(10, "P")]
 NEXT_PAGES = (
-    ("app_pages/mind.py", "See how an agent thinks", "Follow one decision, from the hands it "
+    ("src/app_pages/mind.py", "See how an agent thinks", "Follow one decision, from the hands it "
      "imagines to the card it plays."),
-    ("app_pages/duel.py", "Watch two agents play", "Every hand is visible, and you see why each "
+    ("src/app_pages/duel.py", "Watch two agents play", "Every hand is visible, and you see why each "
      "card is played."),
-    ("app_pages/results.py", "Read the results", "What do hidden cards really cost? The answer "
+    ("src/app_pages/results.py", "Read the results", "What do hidden cards really cost? The answer "
      "after thousands of rounds."),
 )
 
@@ -188,7 +188,7 @@ with intro:
         "Never played? This page takes two minutes."
     )
     with framed_buttons("start"):
-        st.page_link("app_pages/play.py", label="I know the rules, let me play")
+        st.page_link("src/app_pages/play.py", label="I know the rules, let me play")
 with picture.container(key="hero_image"):
     st.image(str(BANNER), width="stretch",
              alt="Chkobba Royale: a crowned 7 of diamonds holding its cards")

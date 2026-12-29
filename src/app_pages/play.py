@@ -26,7 +26,7 @@ from table_component import (
     wait_since,
 )
 
-ITEMS = Path(__file__).resolve().parent.parent / "layouts" / "items"
+ITEMS = Path(__file__).resolve().parent.parent.parent / "layouts" / "items"
 TABLE_KEY = "play_table"
 SIMULATIONS = (100, 250, 500, 1000)
 SEARCHERS = ("ismcts", "learned")

@@ -11,7 +11,7 @@ import pandas as pd
 from matplotlib.axes import Axes
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 
 from experiments import wilson_interval  # noqa: E402  (after the path is extended)
 

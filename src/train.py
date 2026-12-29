@@ -7,7 +7,7 @@ from pathlib import Path
 from game import ChkobbaState, Move
 from value import MODEL_PATH, SCALES, ValueFunction, features
 
-CURVE_PATH = Path(__file__).resolve().parent / "results" / "learning_curve.csv"
+CURVE_PATH = Path(__file__).resolve().parent.parent / "results" / "learning_curve.csv"
 N_ROUNDS = 20_000
 EPSILON = 0.1  # share of random moves, to discover other positions
 FIRST_LEARNING_RATE = 0.05

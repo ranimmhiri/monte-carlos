@@ -17,7 +17,7 @@ from card_images import CARDS_DIR, card_filename
 from game import Card, ChkobbaState, Move, Obs
 from match_service import HUMAN, MatchView, MoveVotes, RoundSummary
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = ROOT / "frontend"
 STATIC_CARDS_DIR = ROOT / "static" / "cards"  # the only folder that Streamlit serves
 CARDS_URL = "app/static/cards"

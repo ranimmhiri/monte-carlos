@@ -109,7 +109,7 @@ def test_training_does_not_depend_on_hash_seed() -> None:
     outputs = [
         subprocess.run(
             [sys.executable, "-c", PRINT_WEIGHTS],
-            cwd=ROOT,
+            cwd=ROOT / "src",
             env={**os.environ, "PYTHONHASHSEED": hash_seed},
             capture_output=True,
             text=True,

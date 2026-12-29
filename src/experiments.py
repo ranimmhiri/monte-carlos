@@ -1,11 +1,11 @@
 """Experiments: plays rounds in parallel and saves the raw results as CSV.
 
-    python experiments.py trial          small trial, to estimate how long the rest will take
-    python experiments.py exploration    how the game behaves (notebook 1)
-    python experiments.py tuning         parameter sweeps (notebooks 2 and 3)
-    python experiments.py final          final matches, once the settings are chosen
-    python experiments.py timing         time per move, on an idle computer
-    python experiments.py training       training settings (notebook 3)
+    python src/experiments.py trial          small trial, to estimate how long the rest will take
+    python src/experiments.py exploration    how the game behaves (notebook 1)
+    python src/experiments.py tuning         parameter sweeps (notebooks 2 and 3)
+    python src/experiments.py final          final matches, once the settings are chosen
+    python src/experiments.py timing         time per move, on an idle computer
+    python src/experiments.py training       training settings (notebook 3)
 
 An existing result file is never recomputed: delete it first.
 """
@@ -34,7 +34,7 @@ from game import Card, ChkobbaState
 from train import EPSILON, FIRST_LEARNING_RATE, N_ROUNDS, N_VALIDATION_ROUNDS
 from train import random_round_samples, train
 
-RESULTS = Path(__file__).resolve().parent / "results"
+RESULTS = Path(__file__).resolve().parent.parent / "results"
 N_WORKERS = max(1, (os.cpu_count() or 2) // 2)  # half of the cores stay free
 N_EXPLORATION, N_TUNING, N_FINAL = 2000, 200, 400
 

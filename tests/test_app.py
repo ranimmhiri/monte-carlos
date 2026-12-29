@@ -114,7 +114,7 @@ def score_sheets(app: AppTest) -> list[str]:
 
 @pytest.mark.parametrize("opponent", service.OPPONENTS)
 def test_a_round_can_be_played_against_each_opponent(app: AppTest, opponent: str) -> None:
-    app.switch_page("app_pages/play.py").run()
+    app.switch_page("src/app_pages/play.py").run()
     app.select_slider(key="play_simulations").set_value(100)
     app.button(key=f"start_{opponent}").click().run()
     assert app.session_state["match"].n_simulations == 100
@@ -128,7 +128,7 @@ def test_a_round_can_be_played_against_each_opponent(app: AppTest, opponent: str
 
 
 def test_hint_and_new_match(app: AppTest) -> None:
-    app.switch_page("app_pages/play.py").run()
+    app.switch_page("src/app_pages/play.py").run()
     app.button(key="start_random").click().run()
     next(b for b in app.button if b.label == "Give me a hint").click().run()
     assert not app.exception
@@ -143,7 +143,7 @@ def test_end_of_a_match_and_play_again(app: AppTest) -> None:
     app.session_state["match"] = match
     app.session_state["match_count"] = 1
     app.session_state["hint"] = None
-    app.switch_page("app_pages/play.py").run()
+    app.switch_page("src/app_pages/play.py").run()
     while service.view(match).winner is None:
         play_round_in_app(app)
         if service.view(match).winner is None:
@@ -179,7 +179,7 @@ def test_finale(app: AppTest, winner: int, words: tuple[str, ...]) -> None:
     app.session_state["match"] = finished_match(winner)
     app.session_state["match_count"] = 1
     app.session_state["hint"] = None
-    app.switch_page("app_pages/play.py").run()
+    app.switch_page("src/app_pages/play.py").run()
     assert not app.exception
     finale = next(e.proto.body for e in app.get("html") if "finale" in e.proto.body)
     for text in words:
@@ -187,7 +187,7 @@ def test_finale(app: AppTest, winner: int, words: tuple[str, ...]) -> None:
 
 
 def test_analysis_after_a_round(app: AppTest) -> None:
-    app.switch_page("app_pages/play.py").run()
+    app.switch_page("src/app_pages/play.py").run()
     app.select_slider(key="play_simulations").set_value(100)
     app.button(key="start_learned").click().run()
     assert not app.selectbox  # nothing about the AI's moves during the round
@@ -199,7 +199,7 @@ def test_analysis_after_a_round(app: AppTest) -> None:
 
 
 def test_mind_page(app: AppTest) -> None:
-    app.switch_page("app_pages/mind.py").run()
+    app.switch_page("src/app_pages/mind.py").run()
     assert not app.exception
     app.button(key="mind_next").click().run()
     app.segmented_control(key="mind_agent").set_value("learned").run()
@@ -212,7 +212,7 @@ def test_mind_page(app: AppTest) -> None:
 
 
 def test_duel_page(app: AppTest) -> None:
-    app.switch_page("app_pages/duel.py").run()
+    app.switch_page("src/app_pages/duel.py").run()
     app.select_slider(key="duel_simulations").set_value(100).run()
     app.selectbox(key="duel_top").set_value("greedy").run()
     duel = app.session_state["duel"]
@@ -228,7 +228,7 @@ def test_duel_page(app: AppTest) -> None:
 
 
 def test_duel_plays_automatically(app: AppTest) -> None:
-    app.switch_page("app_pages/duel.py").run()
+    app.switch_page("src/app_pages/duel.py").run()
     app.selectbox(key="duel_bottom").set_value("random").run()
     app.selectbox(key="duel_top").set_value("greedy").run()
     app.toggle(key="duel_auto").set_value(True).run()
@@ -237,7 +237,7 @@ def test_duel_plays_automatically(app: AppTest) -> None:
 
 
 def test_results_page(app: AppTest) -> None:
-    app.switch_page("app_pages/results.py").run()
+    app.switch_page("src/app_pages/results.py").run()
     assert not app.exception
     assert app.title[0].value == "Hidden cards cost 23 points"
     text = " ".join(m.value for m in app.markdown)
@@ -246,7 +246,7 @@ def test_results_page(app: AppTest) -> None:
 
 
 def test_opponent_descriptions_come_from_the_results(app: AppTest) -> None:
-    app.switch_page("app_pages/play.py").run()
+    app.switch_page("src/app_pages/play.py").run()
     text = " ".join(e.proto.body for e in app.get("html"))
     assert "Wins 63% of its rounds against Random" in text
     assert "Wins 61% of its rounds against Greedy" in text

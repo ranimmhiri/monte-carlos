@@ -163,7 +163,7 @@ def show_result(duel: Duel) -> None:
         st.markdown("Each golden cell is a point. But one round depends a lot on the luck of the "
                     "cards: only many rounds can compare two agents.")
         with framed_buttons("results"):
-            st.page_link("app_pages/results.py", label="See hundreds of rounds")
+            st.page_link("src/app_pages/results.py", label="See hundreds of rounds")
 
 
 if "duel" not in st.session_state:

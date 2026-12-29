@@ -7,7 +7,7 @@ from streamlit.delta_generator import DeltaGenerator
 
 # Colours of the charts, chosen in the tones of the Chkobba Royale image.
 INK, BLUE, RED, GOLD = "#fbe9dc", "#6f8fee", "#e5484d", "#cd9115"
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 STYLES = (ROOT / "frontend" / "pages.css", ROOT / "layouts" / "cards" / "card_back.css")
 
 

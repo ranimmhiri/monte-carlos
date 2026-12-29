@@ -9,7 +9,7 @@ from pathlib import Path
 
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 SOUNDS_DIR = ROOT / "layouts" / "sounds"
 STATIC_SOUNDS_DIR = ROOT / "static" / "sounds"  # Streamlit serves only `static`
 SOUNDS_URL = "app/static/sounds"

@@ -105,7 +105,7 @@ def show_truth(insight: Insight, name: str) -> None:
     st.markdown("One position proves nothing. The project repeats the comparison over hundreds "
                 "of rounds.")
     with framed_buttons("cost"):
-        st.page_link("app_pages/results.py", label="See what hidden cards cost")
+        st.page_link("src/app_pages/results.py", label="See what hidden cards cost")
 
 
 position = st.session_state.get("mind_position", 0)

@@ -8,7 +8,7 @@ from agent_lab import NAMES
 from experiments import wilson_interval
 from value import FEATURE_NAMES, SCALES, ValueFunction
 
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 
 def load(name: str) -> pd.DataFrame:

@@ -276,9 +276,9 @@ with section(
     "Your turn to measure",
     "Now that you know the numbers, see the agents at work.",
 ):
-    links = (("app_pages/play.py", "Play against them"),
-             ("app_pages/mind.py", "See how one thinks"),
-             ("app_pages/duel.py", "Watch a duel"))
+    links = (("src/app_pages/play.py", "Play against them"),
+             ("src/app_pages/mind.py", "See how one thinks"),
+             ("src/app_pages/duel.py", "Watch a duel"))
     for column, (page, label) in zip(st.columns(3), links):
         with column, framed_buttons(f"next_{label}"):
             st.page_link(page, label=label, width="stretch")
