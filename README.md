@@ -66,7 +66,7 @@ The engine, all the agents and the experiments are finished. The results are ana
 | M6b | Variant with reinforcement learning | ✅ Done |
 | M7 | Experiments and figures | ✅ Done |
 | M8 | Streamlit app: rules, game, agents and results | ✅ Done, [online](https://chkobba-royale.streamlit.app/) |
-| M9 | Report and defence | ✅ Report written, defence to prepare |
+| M9 | Report| ✅ Report written|
 
 ## The app
 
