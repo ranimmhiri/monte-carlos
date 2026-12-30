@@ -219,6 +219,9 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
+# Sent directly, not published here
+report/
+
 # Streamlit
 .streamlit/secrets.toml
 

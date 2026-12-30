@@ -21,6 +21,8 @@ This project builds an agent that plays **Chkobba**, the Tunisian card game, wit
 
 *University project by **Ranim Mhiri** and **Adam Fatnassi**, December 2026.*
 
+*Course: **Recherche Monte-Carlo et jeux**, supervised by **Tristan Cazenave**. Artificial Intelligence & Data and Agentic, Université Paris Dauphine – Tunis Campus, 2026–2027.*
+
 **▶ Try the app online: [chkobba-royale.streamlit.app](https://chkobba-royale.streamlit.app/)**
 
 Nothing to install and no account needed. If the app is asleep, click the button to wake it up and wait a moment.
@@ -64,7 +66,7 @@ The engine, all the agents and the experiments are finished. The results are ana
 | M6b | Variant with reinforcement learning | ✅ Done |
 | M7 | Experiments and figures | ✅ Done |
 | M8 | Streamlit app: rules, game, agents and results | ✅ Done, [online](https://chkobba-royale.streamlit.app/) |
-| M9 | Report and defence | To do |
+| M9 | Report and defence | ✅ Report written, defence to prepare |
 
 ## The app
 
